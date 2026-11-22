@@ -1,6 +1,6 @@
 ---
 name: land-clean
-description: Use when work in this repo is finished (or a branch/working tree full of finished work exists) and it must be committed and merged to main with all AI-agent watermarks removed from history. Takes the latest work as-is — uncommitted changes, stashes, and/or the current feature branch — writes proper commits, strips agent attribution from commit messages and content, merges to main, and pushes. On merge conflicts or ambiguity, prefers the latest work.
+description: Lands finished work on main with a clean, human-authored history — takes uncommitted changes, stashes and the current feature branch or worktree as-is, verifies the test suite, writes proper commits, strips AI-agent watermarks from commit messages and content, merges to main, pushes, and removes the landed branch and worktree; on a feature branch it offers merge, pull request, keep or discard. Prefers the latest work on conflicts. Use when work is finished and must be committed, merged or landed, when a development branch or worktree is complete, when finishing a plan, or when agent attribution must be removed from history before pushing.
 ---
 
 # /land-clean
@@ -55,6 +55,34 @@ and any local commits on the current branch or unpushed `main`.
   working tree and let it join the grouping.
 - If **several branches** carry finished work, ask the user which to land;
   default to the current one.
+
+Then, before any rewrite:
+
+1. **Tests first.** Run the repo's suite on the work as it stands. Red →
+   report the failures and stop; nothing is landed on a red suite.
+2. **Detect the workspace** while still inside it (Step 5 changes directory):
+   ```
+   GIT_DIR=$(cd "$(git rev-parse --git-dir)" && pwd -P)
+   GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+   WORKTREE_PATH=$(git rev-parse --show-toplevel)
+   ```
+   `GIT_DIR != GIT_COMMON` (and not a submodule) = a linked worktree.
+3. **Choose the integration** when the work sits on a feature branch or
+   worktree (not on `main` itself). If the request already says how — "land
+   it", "merge it", a non-interactive run — that is option 1. Otherwise
+   confirm the base branch it forked from and ask:
+   1. **Land on `<base>`** — the rest of this skill (Steps 2–6).
+   2. **Push and open a PR** — run Steps 2–4 (clean history first), then
+      `git push -u origin <branch>` (detached HEAD:
+      `git push origin HEAD:refs/heads/<new-branch>`), open the PR with the
+      forge's CLI or the URL the push prints, following the repo's PR
+      template; report the URL. Keep the branch and worktree for review fixes.
+   3. **Keep as-is** — report the branch and worktree path; stop.
+
+   On a detached HEAD, offer only 2 and 3. **Discard** is never offered:
+   only on the user's explicit request, list the branch, its commits and the
+   worktree path that will be deleted, require the typed word `discard`, then
+   do the worktree cleanup of Step 5.4 and `git branch -D <branch>`.
 
 ## Step 2 — Scan for watermarks
 
@@ -163,7 +191,10 @@ ones. Rules:
 
 1. Run the repo's test suite (discover it: `uv run pytest -q` / `npm test` /
    `just test` / CI config). A merge with a red suite is not a landing.
-2. Merge in the repo's own history style:
+2. Merge in the repo's own history style. From a linked worktree, run the
+   merge from the main checkout
+   (`cd "$(git -C "$GIT_COMMON/.." rev-parse --show-toplevel)"`) — `main`
+   cannot be checked out inside the worktree.
    - **Linear history** (`git log main --merges` empty) → `git checkout main
      && git merge --ff-only <branch>`.
    - **Merge-commit style** → `git merge --no-ff <branch>` with a message
@@ -174,7 +205,15 @@ ones. Rules:
    (then re-delete manually and note it). After resolving, re-run the tests
    before committing the merge — semantic conflicts survive textual
    resolution.
-4. Delete the landed branch (`git branch -d <branch>` — safe delete only).
+4. Clean up, once the tests pass on the merged result (a red merged result
+   stops everything: leave branch and worktree in place):
+   - Worktree under `.worktrees/` or `worktrees/` (created by skill
+     `working-in-worktrees`'s git fallback) → `git worktree remove "$WORKTREE_PATH"`
+     then `git worktree prune`. Any other worktree belongs to the runtime or
+     the user — leave it. If removal is refused for modified or untracked
+     files, never `--force`: show `git -C "$WORKTREE_PATH" status --porcelain -uall`
+     and ask whether to commit them, move them to the main checkout, or delete them.
+   - Delete the landed branch (`git branch -d <branch>` — safe delete only).
 5. `git push origin main`. Never force-push. If the push is rejected because
    `origin/main` moved: `git fetch`, re-merge (Step 5.2 again from the new
    base), re-verify, push.
@@ -185,6 +224,7 @@ Tell the user, concretely:
 
 - Commits written (subjects) and commits rewritten (count + what was stripped).
 - Tree-hash check result and test-suite result.
-- The merge (ff or merge commit) and the pushed ref.
+- The integration chosen; the merge (ff or merge commit) and pushed ref, or
+  the PR URL; worktree and branch removed or kept.
 - Any content hits left in place as legitimate mentions, with one-line reasons.
 - Anything declined to do and why (e.g. pushed-shared-branch rewrite refused).
