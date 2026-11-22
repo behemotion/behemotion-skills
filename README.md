@@ -12,10 +12,28 @@ Each top-level folder is one skill: a `SKILL.md` with frontmatter (`name`, `desc
 | [`handoff/`](./handoff/SKILL.md) | Compose a structured handoff from the current conversation into a sibling repo's `docs/handoffs/from-<this-repo>/` tree (or this repo's `docs/handoffs/self/`). Self-contained: ships a `HANDOFF.md` registry template and a generic sibling-distribution script. Run `/handoff init` in any project to bootstrap. |
 | [`land-clean/`](./land-clean/SKILL.md) | Land finished work on `main`: takes uncommitted changes, stashes and/or the current branch as-is, writes proper commits, strips AI-agent attribution from messages and content, merges and pushes. Prefers the latest work on conflicts. |
 | [`deploy/`](./deploy/SKILL.md) | Generic deploy driver: reads the current repo's root `DEPLOY.md` runbook and executes it with pre-flight, verification and a report. Stops when the repo has no `DEPLOY.md`. A repo can replace it with its own skill marked `<!-- beheskills: local -->`. |
+| [`workprep/`](./workprep/SKILL.md) | Make a repo ready for the next feature: audit worktrees, branches, stashes, unpushed work, open PRs, release lag and the deployed pin, then finish in-flight work (push, PR, merge, release, deploy) after one confirmation, clean up merged branches and worktrees, and end on a fresh base branch. Reports exactly what is left for the user when a step is blocked. |
+| [`designing-features/`](./designing-features/SKILL.md) | Turn an idea into an approved spec before any code: one question at a time, approaches with tradeoffs, incremental design approval, spec in `docs/specs/`, optional browser visual companion. |
+| [`writing-plans/`](./writing-plans/SKILL.md) | Turn a spec into a bite-sized implementation plan in `docs/plans/` with exact paths, complete code, commands and expected output; offers subagent, inline or handoff-then-resume execution. |
+| [`executing-plans/`](./executing-plans/SKILL.md) | Execute a plan in one of three modes — subagent per task with review gates (default), inline with checkpoints, or parallel for independent problems. Mandatory `handoff self` when the work outlives the context. |
+| [`developing-test-first/`](./developing-test-first/SKILL.md) | Red-green-refactor: no production code without a test that was watched failing first. |
+| [`debugging-systematically/`](./debugging-systematically/SKILL.md) | Four-phase root-cause debugging — no fix before the cause is known; tracing, defence in depth, condition-based waiting, a test-polluter bisect script. |
+| [`verifying-before-completion/`](./verifying-before-completion/SKILL.md) | Evidence before claims: run the verifying command and read its output before saying anything is done, fixed or passing. |
+| [`reviewing-code/`](./reviewing-code/SKILL.md) | Request a review from a reviewer subagent over a git range, and respond to review feedback with technical verification instead of performative agreement. |
+| [`working-in-worktrees/`](./working-in-worktrees/SKILL.md) | Start isolated feature work in a git worktree with a verified clean baseline. |
+| [`writing-skills/`](./writing-skills/SKILL.md) | Author or change a skill in this collection to the authoring standard (Anthropic best practices + agentskills.io spec), evaluation-first, gated by `scripts/lint-skills.sh`. |
 | [`behecheck/`](./behecheck/SKILL.md) | Per-layer skill for behecheck, the BEHEMOTION hybrid code-review layer: run it over a git range, paths or raw code via CLI or MCP and read the SARIF v2.1.0 findings. |
 | [`behesid/`](./behesid/SKILL.md) | Per-layer skill for behesid, the BEHEMOTION system-dynamics simulation layer: build, check and change stock-and-flow models through changesets, run and compare simulations (ensembles, calibration, sensitivity, loop dominance), and give a model a scenario surface (`scenario-schema`, `scenario-validate`) via CLI or MCP. |
 
+The development-workflow skills (`designing-features` … `writing-skills`) are rewritten and reorganised from [Superpowers](https://github.com/obra/superpowers) (MIT) — see [`NOTICE.md`](NOTICE.md). [`vendor/drawio-skill/`](./vendor/drawio-skill/SKILL.md) is a third-party skill kept unmodified.
+
+**Authoring standard:** every skill passes `bash scripts/lint-skills.sh` — third-person `description` ("<what it does>. Use when <triggers>."), `name` = folder, body ≤500 lines, reference files one level deep. Details: [`writing-skills/`](./writing-skills/SKILL.md).
+
 ## Installation
+
+**All skills at once (Claude Code, user-global):** `bash scripts/install.sh [--dry-run]` symlinks every skill (except the per-layer ones) into `~/.claude/skills/`, backing up any real directory it replaces, so this checkout stays the only copy. Re-run it after adding or renaming a skill.
+
+**One skill:**
 
 Drop a skill into the place your agent looks for skills:
 
