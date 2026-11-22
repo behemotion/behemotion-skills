@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Lint every skill in beheskills against the authoring standard
+# (Anthropic skill best practices + agentskills.io spec; see writing-skills/SKILL.md).
+#
+# Usage: bash scripts/lint-skills.sh [SKILL_DIR ...]
+#   No args: every top-level, private/ and vendor/ folder that holds a SKILL.md.
+# Exit 0 = clean, 1 = errors (one line per error: <path>: <problem>).
+# vendor/ skills are third-party and only get the hard checks (frontmatter parses, name, description length).
+
+set -uo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+MAX_BODY_LINES=500      # Anthropic: keep SKILL.md body under 500 lines
+MAX_DESC_CHARS=1024     # spec + Anthropic hard limit
+MAX_NAME_CHARS=64       # spec + Anthropic hard limit
+TOC_THRESHOLD=100       # reference files longer than this need a table of contents
+
+if [ $# -gt 0 ]; then
+  dirs=("$@")
+else
+  dirs=()
+  while IFS= read -r f; do dirs+=("$(dirname "$f")"); done < <(
+    find . -mindepth 2 -maxdepth 3 -name SKILL.md \
+      -not -path './.claude/*' -not -path './.opencode/*' -not -path './docs/*' | sed 's|^\./||' | sort
+  )
+fi
+
+errors=0
+err() { echo "$1: $2"; errors=$((errors + 1)); }
+
+for d in "${dirs[@]}"; do
+  d="${d%/}"
+  f="$d/SKILL.md"
+  [ -f "$f" ] || { err "$d" "no SKILL.md"; continue; }
+  vendor=0; case "$d" in vendor/*) vendor=1 ;; esac
+
+  if [ "$(head -1 "$f")" != "---" ]; then err "$f" "frontmatter must start on line 1 with ---"; continue; fi
+  fm_end=$(awk 'NR>1 && /^---$/ {print NR; exit}' "$f")
+  [ -n "$fm_end" ] || { err "$f" "unterminated frontmatter"; continue; }
+
+  fm="$(sed -n "2,$((fm_end - 1))p" "$f")"
+  name="$(printf '%s\n' "$fm" | sed -n 's/^name:[[:space:]]*//p' | head -1 | sed 's/^["'\'']//; s/["'\'']$//')"
+  # description may be single-line or a folded/literal block (>- / |)
+  desc="$(printf '%s\n' "$fm" | awk '
+    /^description:/ { sub(/^description:[[:space:]]*/, ""); blk=1; if ($0 !~ /^[>|][-+]?$/) printf "%s ", $0; next }
+    blk && /^[[:space:]]+/ { sub(/^[[:space:]]+/, ""); printf "%s ", $0; next }
+    blk { exit }')"
+  desc="$(printf '%s' "$desc" | sed 's/[[:space:]]*$//; s/^["'\'']//; s/["'\'']$//')"
+
+  base="$(basename "$d")"
+  [ -n "$name" ] || err "$f" "missing name"
+  [ -n "$desc" ] || err "$f" "missing description"
+  if [ -n "$name" ]; then
+    [ "${#name}" -le $MAX_NAME_CHARS ] || err "$f" "name longer than $MAX_NAME_CHARS chars"
+    printf '%s' "$name" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$' || err "$f" "name '$name' must be lowercase a-z0-9 with single inner hyphens"
+    [ "$name" = "$base" ] || err "$f" "name '$name' must match folder '$base'"
+  fi
+  [ "${#desc}" -le $MAX_DESC_CHARS ] || err "$f" "description is ${#desc} chars (max $MAX_DESC_CHARS)"
+  [ "$vendor" -eq 1 ] && continue
+
+  printf '%s' "$name" | grep -Eq 'claude|anthropic' && err "$f" "name must not contain reserved words claude/anthropic"
+  printf '%s' "$desc" | grep -q 'Use when' || err "$f" "description must contain 'Use when <triggers>'"
+  printf '%s' "$desc" | grep -Eq '^Use when' && err "$f" "description must start with what the skill does (third person), then 'Use when'"
+  printf '%s' "$desc" | grep -Eqi '(^|[^a-z])(I can|I will|you can|you should|helps you)([^a-z]|$)' && err "$f" "description must be third person (no I/you)"
+  printf '%s' "$desc" | grep -Eq '<[a-zA-Z/][^>]*>' && err "$f" "description must not contain XML tags"
+
+  keys="$(printf '%s\n' "$fm" | grep -E '^[a-zA-Z_-]+:' | sed 's/:.*//' | sort -u)"
+  for k in $keys; do
+    case "$k" in name|description|license|compatibility|metadata|allowed-tools) ;;
+      *) err "$f" "frontmatter key '$k' is not portable (allowed: name description license compatibility metadata allowed-tools)" ;;
+    esac
+  done
+
+  body_lines=$(( $(wc -l < "$f") - fm_end ))
+  [ "$body_lines" -le $MAX_BODY_LINES ] || err "$f" "body is $body_lines lines (max $MAX_BODY_LINES) — move detail to reference files"
+  grep -n '\\\\\|[A-Za-z]:\\' "$f" | grep -v '```' | grep -Eq '[A-Za-z]\\[A-Za-z]' && err "$f" "Windows-style path; use forward slashes"
+  grep -q 'superpowers:' "$f" && err "$f" "references superpowers: skills — use the beheskills names"
+
+  # reference files: one level deep, ToC when long
+  while IFS= read -r ref; do
+    [ -f "$d/$ref" ] || { err "$f" "links missing file $ref"; continue; }
+    case "$ref" in *.md)
+      lines=$(wc -l < "$d/$ref")
+      if [ "$lines" -gt $TOC_THRESHOLD ] && ! head -30 "$d/$ref" | grep -Eqi '^#+ *(contents|table of contents)'; then
+        err "$d/$ref" "$lines lines and no '## Contents' section near the top"
+      fi
+      nested="$(grep -Eo '\]\(\.?/?[^)#:]+\.md\)' "$d/$ref" | sed -E 's/^\]\(\.?\/?//; s/\)$//' | head -1)"
+      [ -n "$nested" ] && [ -f "$d/$(dirname "$ref")/$nested" ] && err "$d/$ref" "links further file $nested — keep references one level deep from SKILL.md"
+    ;; esac
+  done < <(grep -Eo '\]\(\.?/?[^)#:]+\)' "$f" | sed -E 's/^\]\(\.?\/?//; s/\)$//' | grep -v '^\.\.' | grep -v '^https\?' | grep -E '^[A-Za-z0-9_./-]+$' | sort -u)
+done
+
+if [ "$errors" -eq 0 ]; then echo "clean (${#dirs[@]} skills)"; exit 0; fi
+echo "$errors error(s) in ${#dirs[@]} skills" >&2
+exit 1
