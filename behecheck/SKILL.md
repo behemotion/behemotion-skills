@@ -1,6 +1,6 @@
 ---
 name: behecheck
-description: Use when the user wants a local hybrid code review — running behecheck over a git range, file paths, or raw code to get SARIF v2.1.0 findings (deterministic ast-grep rules + LLM triage/semantic review), via its CLI or MCP surface.
+description: Runs behecheck, the BEHEMOTION hybrid code-review layer (deterministic ast-grep rules plus LLM triage and semantic review), over a git range, file paths or raw code through its CLI or MCP surface, and reads the SARIF v2.1.0 findings. Use when a local hybrid code review is wanted or behecheck output needs interpreting.
 ---
 
 # behecheck

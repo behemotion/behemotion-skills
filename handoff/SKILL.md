@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Use when the current task is reaching a transition point and another agent (in this repo, or a related repo) needs a written handoff to continue. Reads the repo map from HANDOFF.md, composes a handoff from conversation context using template.md, and writes it into the target repo's docs/handoffs/ tree. Works in any repo layout — sibling repos under a shared parent, or child repos under an umbrella — resolving the target by probing the filesystem, not by assuming. Argument is the target slug from HANDOFF.md, `self` for the next agent on this same project, or `init` to bootstrap HANDOFF.md in a new project.
+description: Writes a structured handoff from the current conversation into the target repo's docs/handoffs/ tree using template.md and the repo map in HANDOFF.md, resolving sibling or child repos by probing the filesystem; argument is a slug from HANDOFF.md, `self` for the next agent on this project, or `init` to bootstrap HANDOFF.md. Use when a task reaches a transition point, when multi-step work will not finish in the current context or session, or when another repo's agent needs to continue the work.
 ---
 
 # /handoff

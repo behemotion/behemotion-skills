@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Use when a release of the current repo is ready to ship to its live host or artifact registry. Generic runbook driver — reads this repo's root DEPLOY.md (the canonical runbook per BEHEMOTION CONVENTIONS §11) and executes it with pre-flight, verification and a report. Stops when the repo has no DEPLOY.md, i.e. is not deployable.
+description: Ships the current repo by executing its root DEPLOY.md runbook (BEHEMOTION CONVENTIONS §11) with pre-flight checks, verification and a report, and stops when the repo has no DEPLOY.md. Use when a release is ready to go to its live host or artifact registry, or the user asks to deploy.
 ---
 
 # /deploy
