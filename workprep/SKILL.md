@@ -28,6 +28,9 @@ deploys are recorded. Call the production branch `BASE` below. Also read
 `.claude/scheduled_tasks.lock` if present. If it shows another live session, say so and
 stop. Do not clean up under a running agent.
 
+Take the forge's `<owner>/<repo>` from `git remote get-url origin`, never from the docs:
+repos get renamed, and a forge redirects the old name for reads but drops writes.
+
 ## Phase 2 — Audit
 
 | # | Check | Command(s) | Clean when |
@@ -90,6 +93,13 @@ first, release and deploy next, delete branches and worktrees last, check out `B
 the end. Do not ask again between steps. Wait for CI and for deploy runs instead of
 stopping; verify each one before the next (checks green, pin moved, `DEPLOY.md`'s own
 post-deploy checks).
+
+**Gitea writes.** Where the Gitea MCP cannot open or merge a PR, use the REST API
+(`<gitea>/api/v1/repos/<owner>/<repo>/pulls`, `…/pulls/<n>/merge`, `…/commits/<sha>/status`)
+with the credential from `git credential fill`. Write a request body or a parser to a file
+in the scratch directory, not inline. Never print `%{redirect_url}` or any URL from an
+authenticated request: curl writes the credential into it. Run the wait for CI as a
+background script that exits on every final state (`success`, `failure`, `error`).
 
 Stop a step, not the skill, when it cannot go on: red CI, a failed deploy, a merge
 conflict, or a denied permission. Keep doing every step that does not depend on it, then
