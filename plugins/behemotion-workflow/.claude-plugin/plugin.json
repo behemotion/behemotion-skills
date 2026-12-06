@@ -1,0 +1,21 @@
+{
+  "name": "behemotion-workflow",
+  "version": "0.1.0",
+  "description": "Development workflow skills: designing features, writing and executing plans, test-first development, systematic debugging, verification, code review, worktrees, handoffs, landing and deploying.",
+  "author": {
+    "name": "Aleksandr Mezin",
+    "url": "https://github.com/behemotion"
+  },
+  "homepage": "https://github.com/behemotion/behemotion-skills",
+  "repository": "https://github.com/behemotion/behemotion-skills",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "tdd",
+    "debugging",
+    "planning",
+    "code-review",
+    "handoff",
+    "git"
+  ]
+}

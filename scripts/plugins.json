@@ -1,0 +1,34 @@
+{
+  "marketplace": {
+    "name": "behemotion-skills",
+    "description": "Runtime-portable agent skills: a spec → plan → test-first → verify → land development workflow, plus per-layer skills for the BEHEMOTION harness.",
+    "owner": { "name": "behemotion", "url": "https://github.com/behemotion" }
+  },
+  "author": { "name": "Aleksandr Mezin", "url": "https://github.com/behemotion" },
+  "homepage": "https://github.com/behemotion/behemotion-skills",
+  "repository": "https://github.com/behemotion/behemotion-skills",
+  "license": "MIT",
+  "plugins": [
+    {
+      "name": "behemotion-workflow",
+      "version": "0.1.0",
+      "description": "Development workflow skills: designing features, writing and executing plans, test-first development, systematic debugging, verification, code review, worktrees, handoffs, landing and deploying.",
+      "keywords": ["workflow", "tdd", "debugging", "planning", "code-review", "handoff", "git"],
+      "intro": "A complete development workflow for coding agents. A request becomes an approved spec (designing-features), the spec becomes a bite-sized test-first plan (writing-plans), and the plan is executed task by task with review gates (executing-plans). Along the way the agent writes failing tests first, debugs from root cause, verifies before claiming success, requests independent code review, works in isolated git worktrees, hands work over between sessions, and lands it on main with a clean history.",
+      "skills": [
+        "designing-features", "writing-plans", "executing-plans",
+        "developing-test-first", "debugging-systematically",
+        "verifying-before-completion", "reviewing-code", "working-in-worktrees",
+        "writing-skills", "act", "handoff", "workprep", "land-clean", "deploy"
+      ]
+    },
+    {
+      "name": "behemotion-layers",
+      "version": "0.1.0",
+      "description": "Per-layer skills for BEHEMOTION harness services: behecheck (hybrid code review with SARIF findings) and behesid (system-dynamics simulation).",
+      "keywords": ["behemotion", "code-review", "sarif", "simulation", "system-dynamics"],
+      "intro": "Skills that teach a coding agent to drive the BEHEMOTION harness services through their CLI or MCP faces. behecheck runs a hybrid static and model-assisted code review over a git range, paths or raw code and returns SARIF findings. behesid builds, checks, runs and compares system-dynamics models. Each skill covers connectivity, reading the output, exit codes and caveats.",
+      "skills": ["behecheck", "behesid"]
+    }
+  ]
+}

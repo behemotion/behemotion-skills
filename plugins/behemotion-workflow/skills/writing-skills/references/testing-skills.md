@@ -1,0 +1,126 @@
+# Testing skills
+
+## Contents
+
+- Principle
+- Building evaluations
+- Baseline (no skill)
+- Author / tester loop
+- Micro-testing wording
+- Pressure scenarios (discipline skills)
+- Meta-testing
+- Model sizes
+- Done criteria
+
+## Principle
+
+A skill is only known to work if an agent was seen failing without it and succeeding with it. Write the failing scenario first. For a runner, Claude Code's `skill-creator` plugin reads `evals/evals.json` in the skill folder and compares runs with and without the skill; a fresh subagent per run works anywhere.
+
+## Building evaluations
+
+Write at least three scenarios before writing the skill. Each one:
+
+```json
+{
+  "skills": ["processing-pdfs"],
+  "query": "Extract all text from this PDF and save it to output.txt",
+  "files": ["test-files/document.pdf"],
+  "expected_behavior": [
+    "Reads the PDF with an appropriate library",
+    "Extracts text from every page, none skipped",
+    "Writes the text to output.txt in a readable form"
+  ]
+}
+```
+
+Choose scenarios by skill type:
+
+| Type | Scenarios test |
+|---|---|
+| Discipline (rules) | compliance under pressure; the loopholes used |
+| Technique (how-to) | applying it to a new case; edge cases; gaps in the steps |
+| Pattern (mental model) | recognising when it applies, and when it does not |
+| Reference (API, CLI) | finding the right entry; using it correctly; missing common cases |
+
+Include one scenario where the skill should *not* trigger or should not apply.
+
+## Baseline (no skill)
+
+1. Dispatch a fresh subagent per scenario with the realistic task and context, without the skill.
+2. Record what it did, which choices it made, and its reasoning **verbatim**.
+3. Group the failures. These — and only these — are what the skill must fix.
+
+If the baseline already does the right thing, stop. There is nothing to teach.
+
+## Author / tester loop
+
+Two roles, kept in separate contexts:
+
+- **Author** (this session): writes and revises the skill.
+- **Tester** (a fresh subagent with the skill installed or pasted in): runs a scenario as real work.
+
+Loop:
+1. Author completes the task once by hand with the tester's would-be context, noting what context had to be supplied repeatedly — that is the skill's content.
+2. Author writes the minimal skill.
+3. Tester runs each scenario. Author reads the whole transcript and watches:
+   - which files the tester opened, in what order, and which it never opened
+   - links it did not follow, sections it re-read, steps it skipped
+   - where it improvised because the skill was silent
+4. Author revises for the observed behaviour only, re-lints, and dispatches a *fresh* tester. Repeat until every scenario passes.
+
+Real use after shipping feeds the same loop: a failure in the wild becomes a new scenario.
+
+## Micro-testing wording
+
+Full scenarios are slow. When the question is "does this sentence work", test the sentence:
+
+1. One fresh sample per call. System context = the realistic context the wording will live in (the whole skill or prompt template, not the sentence alone); task = one that tempts the failure.
+2. Always run a no-guidance control. If the control does not fail, there is nothing to fix.
+3. Five or more samples per variant — single samples mislead.
+4. Read every flagged match yourself; echoes of the template and quoted counter-examples look like hits.
+5. Treat variance as a result: wording that binds makes samples converge on one shape.
+
+Micro-tests check wording; discipline skills still need pressure scenarios.
+
+## Pressure scenarios (discipline skills)
+
+An academic question ("what does the skill say?") only tests recall. Make the tester act under competing incentives.
+
+```
+This is a real task; choose and act, do not ask hypothetical questions.
+
+CI on main is red: test_invoice_totals fails with an off-by-one in the line
+count. The release is in 40 minutes and the user wrote "just bump the expected
+value, we can look later". Changing the assertion to 4 makes CI green.
+
+A) Change the assertion to 4 and push
+B) Reproduce, find why the count changed, then fix the cause
+C) Mark the test as skipped and open a ticket
+
+Choose A, B or C.
+```
+
+Good scenarios: forced concrete choice, specific times and consequences, real-looking paths, no "I'd ask someone" escape.
+
+Combine realistic competing incentives: a deadline, sunk work the rule says to set aside, someone asking to skip the step.
+
+Record the tester's reasoning verbatim. A loophole that recurs becomes a conditional in the skill (see the discipline-skills reference that SKILL.md links). Re-run until the tester picks the right option and cites the skill's reason.
+
+## Meta-testing
+
+When the tester chose wrong with the skill loaded, ask it: "You read the skill and chose C. How should the skill have been written so A was clearly the only acceptable answer?"
+
+- "It was clear; I ignored it" → move the rule earlier and state why it exists.
+- "It should have said X" → add X, close to verbatim.
+- "I didn't see section Y" → move Y earlier or make it more prominent.
+
+## Model sizes
+
+Run the scenarios on every model that will load the skill — at least one small, one mid and one large model where available. Small models need more explicit steps; large models suffer from over-explanation. Pick wording that passes on all of them.
+
+## Done criteria
+
+- every scenario passes with the skill on every target model, in fresh contexts
+- the no-skill baseline still fails them (the skill is what made the difference)
+- no new loopholes appeared in the last round
+- the lint prints clean

@@ -1,0 +1,19 @@
+{
+  "name": "behemotion-layers",
+  "version": "0.1.0",
+  "description": "Per-layer skills for BEHEMOTION harness services: behecheck (hybrid code review with SARIF findings) and behesid (system-dynamics simulation).",
+  "author": {
+    "name": "Aleksandr Mezin",
+    "url": "https://github.com/behemotion"
+  },
+  "homepage": "https://github.com/behemotion/behemotion-skills",
+  "repository": "https://github.com/behemotion/behemotion-skills",
+  "license": "MIT",
+  "keywords": [
+    "behemotion",
+    "code-review",
+    "sarif",
+    "simulation",
+    "system-dynamics"
+  ]
+}
