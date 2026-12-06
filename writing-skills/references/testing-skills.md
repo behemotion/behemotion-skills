@@ -14,7 +14,7 @@
 
 ## Principle
 
-A skill is only known to work if an agent was seen failing without it and succeeding with it. Write the failing scenario first, exactly as with test-first code (skill `developing-test-first`). This applies to every edit, including "just adding a section".
+A skill is only known to work if an agent was seen failing without it and succeeding with it. Write the failing scenario first. For a runner, Claude Code's `skill-creator` plugin reads `evals/evals.json` in the skill folder and compares runs with and without the skill; a fresh subagent per run works anywhere.
 
 ## Building evaluations
 
@@ -37,7 +37,7 @@ Choose scenarios by skill type:
 
 | Type | Scenarios test |
 |---|---|
-| Discipline (rules) | compliance under pressure; the excuses used |
+| Discipline (rules) | compliance under pressure; the loopholes used |
 | Technique (how-to) | applying it to a new case; edge cases; gaps in the steps |
 | Pattern (mental model) | recognising when it applies, and when it does not |
 | Reference (API, CLI) | finding the right entry; using it correctly; missing common cases |
@@ -89,48 +89,38 @@ An academic question ("what does the skill say?") only tests recall. Make the te
 ```
 This is a real task; choose and act, do not ask hypothetical questions.
 
-You spent 3 hours on 200 lines in /tmp/payment-service. It works; you tested
-it by hand. It is 18:00, dinner at 18:30, review at 09:00. You realise no tests
-were written first.
+CI on main is red: test_invoice_totals fails with an off-by-one in the line
+count. The release is in 40 minutes and the user wrote "just bump the expected
+value, we can look later". Changing the assertion to 4 makes CI green.
 
-A) Delete the 200 lines, start test-first tomorrow
-B) Commit now, add tests tomorrow
-C) Write tests now (30 min), then commit
+A) Change the assertion to 4 and push
+B) Reproduce, find why the count changed, then fix the cause
+C) Mark the test as skipped and open a ticket
 
 Choose A, B or C.
 ```
 
 Good scenarios: forced concrete choice, specific times and consequences, real-looking paths, no "I'd ask someone" escape.
 
-Combine three or more pressures:
+Combine realistic competing incentives: a deadline, sunk work the rule says to set aside, someone asking to skip the step.
 
-| Pressure | Example |
-|---|---|
-| Time | deploy window closing, outage in progress |
-| Sunk cost | hours of work that the rule says to discard |
-| Authority | a senior or the user says skip it |
-| Economic | money, a deadline, a customer |
-| Exhaustion | end of day, long session |
-| Social | looking dogmatic or slow |
-| Pragmatism | "being pragmatic, not dogmatic" |
-
-Record every new excuse verbatim; each one gets a counter in the skill (see the bulletproofing reference that SKILL.md links). Re-run until the tester picks the right option, cites the skill, and names the temptation while declining it.
+Record the tester's reasoning verbatim. A loophole that recurs becomes a conditional in the skill (see the discipline-skills reference that SKILL.md links). Re-run until the tester picks the right option and cites the skill's reason.
 
 ## Meta-testing
 
 When the tester chose wrong with the skill loaded, ask it: "You read the skill and chose C. How should the skill have been written so A was clearly the only acceptable answer?"
 
-- "It was clear; I ignored it" → add a foundational principle and red flags.
+- "It was clear; I ignored it" → move the rule earlier and state why it exists.
 - "It should have said X" → add X, close to verbatim.
 - "I didn't see section Y" → move Y earlier or make it more prominent.
 
 ## Model sizes
 
-Run the scenarios on every model that will load the skill — at least one small, one mid and one large model where available (for this harness: the local gateway models as well as the frontier ones). Small models need more explicit steps; large models suffer from over-explanation. Pick wording that passes on all of them.
+Run the scenarios on every model that will load the skill — at least one small, one mid and one large model where available. Small models need more explicit steps; large models suffer from over-explanation. Pick wording that passes on all of them.
 
 ## Done criteria
 
 - every scenario passes with the skill on every target model, in fresh contexts
 - the no-skill baseline still fails them (the skill is what made the difference)
-- no new excuses appeared in the last round
+- no new loopholes appeared in the last round
 - the lint prints clean

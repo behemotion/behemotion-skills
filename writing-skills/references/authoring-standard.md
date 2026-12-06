@@ -31,6 +31,8 @@ description: Use when reviewing - dispatch a subagent, then fix Critical, then I
 description: Extracts text and tables from PDF files, fills forms and merges documents. Use when working with PDF files or when the user mentions PDFs, forms or document extraction.
 ```
 
+Put the main use case first: every description is loaded in every session, and runtimes truncate long ones (Claude Code cuts the listing at 1,536 chars and drops descriptions when the total budget runs out). Aim well under 1024.
+
 For discipline skills, include the symptoms of being *about to* violate the rule ("when tempted to test after", "before claiming a fix works").
 
 ## Names
@@ -56,6 +58,10 @@ Extract text with pdfplumber:
     with pdfplumber.open("file.pdf") as pdf:
         text = pdf.pages[0].extract_text()
 ```
+
+Order matters: put the instructions that must survive at the top. A runtime may keep only the start of an invoked skill after compaction (Claude Code: the first ~5k tokens), and the body stays loaded as standing instructions rather than being re-read.
+
+Tone: plain imperatives with the reason. No ALL-CAPS, "CRITICAL", threats, excuse tables or persuasion; current models follow instructions closely and over-apply shouted rules.
 
 Cut: motivational prose, restated rules, "announce that you are using this skill", tables that repeat a list above them, history.
 
@@ -108,7 +114,7 @@ Conditional branches name the observable condition: "Creating a new file → fol
 - List required packages and check they are installed; do not assume.
 - State intent: "Run `bash scripts/check.sh`" (execute) versus "See `scripts/check.sh` for the algorithm" (read).
 - Prefer a script over generated code for anything deterministic and repeated: more reliable, and only its output costs context.
-- MCP tools, where a skill uses them, are named fully qualified (`Server:tool_name`); per-layer skills prefer describing the CLI and MCP faces in Connectivity.
+- MCP tools, where a skill uses them, are named fully qualified (`server:tool_name`, e.g. `gitea:list_repo_pull_requests`); per-layer skills prefer describing the CLI and MCP faces in Connectivity.
 
 ## Content rules
 
@@ -134,7 +140,8 @@ For a BEHEMOTION layer's skill (CONVENTIONS §9), sections in this order:
 
 ```
 - [ ] bash scripts/lint-skills.sh <folder> prints clean
-- [ ] description: what + "Use when" + real trigger words; no workflow summary
+- [ ] description: main use case first, what + "Use when" + real trigger words; no workflow summary
+- [ ] the rules that matter most are in the first lines of the body; no shouting or excuse tables
 - [ ] body is the minimum that fixed the observed baseline failures
 - [ ] every reference file linked from SKILL.md, one level deep, ToC if >100 lines
 - [ ] no runtime tool names, no dates, no superseded instructions inline

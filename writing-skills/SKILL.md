@@ -15,7 +15,7 @@ Do not write one for:
 - a one-off fix
 - something well documented elsewhere (link it instead)
 - a single repo's conventions — those go in that repo's `AGENTS.md` / `CLAUDE.md`
-- a constraint a script or linter can enforce — automate it; keep skills for judgment
+- a constraint a script, linter or hook can enforce — automate it; keep skills for judgment
 
 ## Where it goes in beheskills
 
@@ -37,10 +37,12 @@ Full rules with examples: [references/authoring-standard.md](references/authorin
   - guidance skills: gerund (`reviewing-code`, `debugging-systematically`)
   - user-typed command skills: keep the short verb (`act`, `handoff`, `deploy`, `land-clean`, `push`)
   - per-layer skills: the layer's slug (`behecheck`)
-- `description` = third person, ≤1024 chars, no XML tags, shaped `<What it does>. Use when <concrete triggers, symptoms, keywords>.` Never starts with "Use when"; never "I"/"you". It is the only text an agent sees when choosing skills, so it must carry the trigger words a user or task would actually contain.
+- `description` = third person, ≤1024 chars, no XML tags, shaped `<What it does>. Use when <concrete triggers, symptoms, keywords>.` Never starts with "Use when"; never "I"/"you". It is the only text an agent sees when choosing skills, so it must carry the trigger words a user or task would actually contain. Every description is loaded in every session and runtimes truncate long ones: put the main use case first and keep it short (aim under ~500 chars).
 
 **Body**
 - ≤500 lines; most skills land at 80–250. Over that, move detail into reference files.
+- The most important instructions come first. After context compaction a runtime may keep only the start of an invoked skill (Claude Code: the first ~5k tokens).
+- *(judgment)* Tone: plain imperatives with the reason. No ALL-CAPS, "CRITICAL", threats, excuse tables or persuasion — current models over-apply shouted rules.
 - Reference files are linked from SKILL.md with relative links and are **one level deep**: a reference file never links another reference file. A reference file over 100 lines starts with `## Contents`.
 - Forward slashes in paths. No dates or "currently/as of" text — put superseded behaviour in a collapsed "Old patterns" section if it must stay.
 - *(judgment)* Concise: state what to do; give the why only when it prevents a known failure. The agent is already capable — do not explain what a PDF or a git range is.
@@ -57,23 +59,23 @@ Full rules with examples: [references/authoring-standard.md](references/authorin
 
 ## Workflow — evaluation first
 
-Copy this checklist and work through it. It applies to edits as much as to new skills: no change ships without a scenario that failed before it.
+Copy this checklist and work through it. It applies to edits as much as to new skills: each change is backed by a scenario that showed the gap.
 
 ```
 - [ ] 1. Write ≥3 scenarios that exercise the skill's job (realistic task, real paths)
-- [ ] 2. Baseline: run each in a fresh subagent WITHOUT the skill; record what it did and its reasoning verbatim
+- [ ] 2. Baseline: run each in a fresh subagent without the skill; record what it did and its reasoning verbatim
 - [ ] 3. Classify each failure (table below) — if the baseline did not fail, stop: there is nothing to teach
 - [ ] 4. Write the minimal skill that fixes the observed failures, nothing hypothetical
 - [ ] 5. Lint: bash scripts/lint-skills.sh <folder> (from the repo root) → fix → repeat until "clean"
-- [ ] 6. Re-run the scenarios in fresh subagents WITH the skill; read every transcript
-- [ ] 7. Failures or new excuses → revise the skill → back to step 5
+- [ ] 6. Re-run the scenarios in fresh subagents with the skill; read every transcript
+- [ ] 7. Failures or new loopholes → revise the skill → back to step 5
 - [ ] 8. Discipline skills: pressure-test (3+ combined pressures) until compliance holds
 - [ ] 9. Run the scenarios on every model size that will load the skill
 ```
 
 How to build scenarios, run baselines, use the author/tester loop, micro-test wording and pressure-test: [references/testing-skills.md](references/testing-skills.md).
 
-The linter is `scripts/lint-skills.sh` at the beheskills repo root (`../scripts/lint-skills.sh` from inside a skill folder). With no arguments it lints every skill.
+The linter is `scripts/lint-skills.sh` at the beheskills repo root (`../scripts/lint-skills.sh` from a top-level skill folder, `../../scripts/lint-skills.sh` from `private/<name>/`). With no arguments it lints every skill.
 
 ## Match the form to the failure
 
@@ -81,13 +83,13 @@ Classify the baseline failure before writing guidance — the form that fixes on
 
 | Baseline failure | Right form | Wrong form |
 |---|---|---|
-| Knows the rule, skips it under pressure | Prohibition + red flags + rationalization counters ([references/bulletproofing.md](references/bulletproofing.md)) | Soft "prefer…", "consider…" |
+| Knows the rule, skips it under pressure | The rule with its reason near the top, each observed loophole as a conditional, a hook if it must always hold ([references/discipline-skills.md](references/discipline-skills.md)) | Soft "prefer…", "consider…"; shouting or excuse tables |
 | Complies, but the output has the wrong shape | A recipe or contract: the output's parts, in order | A list of "don't"s |
 | Leaves out a required element | A required slot in the template being filled | A prose reminder near the template |
 | Behaviour should depend on a condition | A conditional on an observable predicate ("if `docs/plans/` has a plan, …") | An unconditional rule plus exemptions |
 
 Two rules for any form:
-- No nuance clauses ("don't X unless it matters") — they reopen the negotiation. Write a real exception as its own conditional.
+- No vague nuance clauses ("don't X unless it matters"). Write a real exception as its own conditional on an observable predicate.
 - Exemptions do not scope ("this limit doesn't apply to code blocks" still suppresses code blocks). Restructure so the rule cannot reach the exempt part.
 
 ## Anti-patterns

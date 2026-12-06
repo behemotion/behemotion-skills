@@ -14,6 +14,7 @@ cd "$root"
 
 MAX_BODY_LINES=500      # Anthropic: keep SKILL.md body under 500 lines
 MAX_DESC_CHARS=1024     # spec + Anthropic hard limit
+SOFT_DESC_CHARS=600     # every description loads in every session; Claude Code drops them when the listing budget (~1% of context) runs out
 MAX_NAME_CHARS=64       # spec + Anthropic hard limit
 TOC_THRESHOLD=100       # reference files longer than this need a table of contents
 
@@ -29,6 +30,20 @@ fi
 
 errors=0
 err() { echo "$1: $2"; errors=$((errors + 1)); }
+
+# tone_check FILE — legacy discipline idiom and shouted imperatives, outside code fences.
+# A quoted or backticked word ("CRITICAL", `NEVER`) is a mention, not a use.
+tone_check() {
+  awk -v F="$1" '
+    /^[[:space:]]*```/ { fence = !fence; next }
+    fence { next }
+    tolower($0) ~ /iron law|red flags|rationali[sz]ation table|letter of the rule|human partner/ { print F ":" NR ": legacy discipline idiom — state the rule once with its reason" }
+    $0 ~ /(^|[^A-Za-z"`])(CRITICAL|MUST|NEVER|ALWAYS|IMPORTANT|REQUIRED|MANDATORY)([^A-Za-z"`]|$)/ { print F ":" NR ": shouted imperative — use a plain imperative with the reason" }
+  ' "$1"
+}
+
+# skill_exists NAME — a referenced skill lives at top level, private/ or vendor/
+skill_exists() { [ -f "$1/SKILL.md" ] || [ -f "private/$1/SKILL.md" ] || [ -f "vendor/$1/SKILL.md" ]; }
 
 for d in "${dirs[@]}"; do
   d="${d%/}"
@@ -59,6 +74,7 @@ for d in "${dirs[@]}"; do
   fi
   [ "${#desc}" -le $MAX_DESC_CHARS ] || err "$f" "description is ${#desc} chars (max $MAX_DESC_CHARS)"
   [ "$vendor" -eq 1 ] && continue
+  [ "${#desc}" -le $SOFT_DESC_CHARS ] || err "$f" "description is ${#desc} chars (keep it under $SOFT_DESC_CHARS: main use case first, no workflow summary)"
 
   printf '%s' "$name" | grep -Eq 'claude|anthropic' && err "$f" "name must not contain reserved words claude/anthropic"
   printf '%s' "$desc" | grep -q 'Use when' || err "$f" "description must contain 'Use when <triggers>'"
@@ -76,7 +92,19 @@ for d in "${dirs[@]}"; do
   body_lines=$(( $(wc -l < "$f") - fm_end ))
   [ "$body_lines" -le $MAX_BODY_LINES ] || err "$f" "body is $body_lines lines (max $MAX_BODY_LINES) — move detail to reference files"
   grep -n '\\\\\|[A-Za-z]:\\' "$f" | grep -v '```' | grep -Eq '[A-Za-z]\\[A-Za-z]' && err "$f" "Windows-style path; use forward slashes"
-  grep -q 'superpowers:' "$f" && err "$f" "references superpowers: skills — use the beheskills names"
+  # every .md in the skill folder: tone, and every `skill \`name\`` reference resolves
+  while IFS= read -r md; do
+    while IFS= read -r line; do [ -n "$line" ] && { echo "$line"; errors=$((errors + 1)); }; done < <(tone_check "$md")
+    for s in $(grep -oE 'skill `[a-z0-9-]+`' "$md" | sed -E 's/skill `(.*)`/\1/' | sort -u); do
+      skill_exists "$s" || err "$md" "references skill '$s', which does not exist"
+    done
+  done < <(find "$d" -name '*.md' -type f | sort)
+
+  # orphans: a reference .md that SKILL.md never links is found only by luck
+  while IFS= read -r md; do
+    rel="${md#$d/}"
+    grep -qF "$rel" "$f" || err "$md" "not linked from SKILL.md — link it with a line saying when to read it, or delete it"
+  done < <(find "$d" -name '*.md' -type f ! -name SKILL.md ! -path '*/scripts/*' | sort)
 
   # reference files: one level deep, ToC when long
   while IFS= read -r ref; do
@@ -86,8 +114,9 @@ for d in "${dirs[@]}"; do
       if [ "$lines" -gt $TOC_THRESHOLD ] && ! head -30 "$d/$ref" | grep -Eqi '^#+ *(contents|table of contents)'; then
         err "$d/$ref" "$lines lines and no '## Contents' section near the top"
       fi
-      nested="$(grep -Eo '\]\(\.?/?[^)#:]+\.md\)' "$d/$ref" | sed -E 's/^\]\(\.?\/?//; s/\)$//' | head -1)"
-      [ -n "$nested" ] && [ -f "$d/$(dirname "$ref")/$nested" ] && err "$d/$ref" "links further file $nested — keep references one level deep from SKILL.md"
+      while IFS= read -r nested; do
+        [ -n "$nested" ] && [ -f "$d/$(dirname "$ref")/$nested" ] && err "$d/$ref" "links further file $nested — keep references one level deep from SKILL.md"
+      done < <(grep -Eo '\]\(\.?/?[^)#:]+\.md\)' "$d/$ref" | sed -E 's/^\]\(\.?\/?//; s/\)$//' | sort -u)
     ;; esac
   done < <(grep -Eo '\]\(\.?/?[^)#:]+\)' "$f" | sed -E 's/^\]\(\.?\/?//; s/\)$//' | grep -v '^\.\.' | grep -v '^https\?' | grep -E '^[A-Za-z0-9_./-]+$' | sort -u)
 done
