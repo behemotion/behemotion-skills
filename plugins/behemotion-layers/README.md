@@ -13,9 +13,9 @@ Generated from the canonical skill folders of [behemotion-skills](https://github
 
 Skills are namespaced as `/behemotion-layers:<skill>`.
 
-## Skills
+## Contents
 
-| Skill | What it does |
+| Part | What it does |
 |---|---|
 | `behecheck` | Runs behecheck, the BEHEMOTION hybrid code-review layer (deterministic ast-grep rules plus LLM triage and semantic review), over a git range, file paths or raw code through its CLI or MCP surface, and reads the SARIF v2.1.0 findings. |
 | `behesid` | Builds, changes, checks and simulates system dynamics models with behesid over MCP (behesid_* tools) or its CLI: orient with inspect and loops, change the model only through apply, verify with validate and run, and hand the change to a human for review. |

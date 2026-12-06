@@ -36,6 +36,20 @@
         "simulation",
         "system-dynamics"
       ]
+    },
+    {
+      "name": "behemotion-hooks",
+      "source": "./plugins/behemotion-hooks",
+      "description": "Workflow guardrail hooks: no force-push to main or --no-verify, keep secrets out of the transcript, edit skills only at their source, patch-only version bumps, lint skills on save, debugging nudge on failing tests, handoff inbox at session start.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "hooks",
+        "guardrails",
+        "git",
+        "secrets",
+        "workflow"
+      ]
     }
   ]
 }

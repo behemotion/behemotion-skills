@@ -1,0 +1,19 @@
+{
+  "name": "behemotion-hooks",
+  "version": "0.1.0",
+  "description": "Workflow guardrail hooks: no force-push to main or --no-verify, keep secrets out of the transcript, edit skills only at their source, patch-only version bumps, lint skills on save, debugging nudge on failing tests, handoff inbox at session start.",
+  "author": {
+    "name": "Aleksandr Mezin",
+    "url": "https://github.com/behemotion"
+  },
+  "homepage": "https://github.com/behemotion/behemotion-skills",
+  "repository": "https://github.com/behemotion/behemotion-skills",
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "guardrails",
+    "git",
+    "secrets",
+    "workflow"
+  ]
+}

@@ -2,9 +2,15 @@
   "marketplace": {
     "name": "behemotion-skills",
     "description": "Runtime-portable agent skills: a spec → plan → test-first → verify → land development workflow, plus per-layer skills for the BEHEMOTION harness.",
-    "owner": { "name": "behemotion", "url": "https://github.com/behemotion" }
+    "owner": {
+      "name": "behemotion",
+      "url": "https://github.com/behemotion"
+    }
   },
-  "author": { "name": "Aleksandr Mezin", "url": "https://github.com/behemotion" },
+  "author": {
+    "name": "Aleksandr Mezin",
+    "url": "https://github.com/behemotion"
+  },
   "homepage": "https://github.com/behemotion/behemotion-skills",
   "repository": "https://github.com/behemotion/behemotion-skills",
   "license": "MIT",
@@ -13,22 +19,64 @@
       "name": "behemotion-workflow",
       "version": "0.1.0",
       "description": "Development workflow skills: designing features, writing and executing plans, test-first development, systematic debugging, verification, code review, worktrees, handoffs, landing and deploying.",
-      "keywords": ["workflow", "tdd", "debugging", "planning", "code-review", "handoff", "git"],
+      "keywords": [
+        "workflow",
+        "tdd",
+        "debugging",
+        "planning",
+        "code-review",
+        "handoff",
+        "git"
+      ],
       "intro": "A complete development workflow for coding agents. A request becomes an approved spec (designing-features), the spec becomes a bite-sized test-first plan (writing-plans), and the plan is executed task by task with review gates (executing-plans). Along the way the agent writes failing tests first, debugs from root cause, verifies before claiming success, requests independent code review, works in isolated git worktrees, hands work over between sessions, and lands it on main with a clean history.",
       "skills": [
-        "designing-features", "writing-plans", "executing-plans",
-        "developing-test-first", "debugging-systematically",
-        "verifying-before-completion", "reviewing-code", "working-in-worktrees",
-        "writing-skills", "act", "handoff", "workprep", "land-clean", "deploy"
+        "designing-features",
+        "writing-plans",
+        "executing-plans",
+        "developing-test-first",
+        "debugging-systematically",
+        "verifying-before-completion",
+        "reviewing-code",
+        "working-in-worktrees",
+        "writing-skills",
+        "act",
+        "handoff",
+        "workprep",
+        "land-clean",
+        "deploy"
       ]
     },
     {
       "name": "behemotion-layers",
       "version": "0.1.0",
       "description": "Per-layer skills for BEHEMOTION harness services: behecheck (hybrid code review with SARIF findings) and behesid (system-dynamics simulation).",
-      "keywords": ["behemotion", "code-review", "sarif", "simulation", "system-dynamics"],
+      "keywords": [
+        "behemotion",
+        "code-review",
+        "sarif",
+        "simulation",
+        "system-dynamics"
+      ],
       "intro": "Skills that teach a coding agent to drive the BEHEMOTION harness services through their CLI or MCP faces. behecheck runs a hybrid static and model-assisted code review over a git range, paths or raw code and returns SARIF findings. behesid builds, checks, runs and compares system-dynamics models. Each skill covers connectivity, reading the output, exit codes and caveats.",
-      "skills": ["behecheck", "behesid"]
+      "skills": [
+        "behecheck",
+        "behesid"
+      ]
+    },
+    {
+      "name": "behemotion-hooks",
+      "version": "0.1.0",
+      "description": "Workflow guardrail hooks: no force-push to main or --no-verify, keep secrets out of the transcript, edit skills only at their source, patch-only version bumps, lint skills on save, debugging nudge on failing tests, handoff inbox at session start.",
+      "keywords": [
+        "hooks",
+        "guardrails",
+        "git",
+        "secrets",
+        "workflow"
+      ],
+      "intro": "Claude Code hooks that enforce the rules of the behemotion-workflow skills every time instead of only advising them. They deny force-pushes to main and --no-verify, keep private keys and .env files out of the transcript, stop edits to installed skill copies, turn minor or major version bumps into a permission prompt, lint skills on save, remind the agent to debug systematically when a test or build fails, and list pending handoffs when a session starts. Rules specific to the BEHEMOTION harness act only inside its checkout.",
+      "skills": [],
+      "hooks": true
     }
   ]
 }

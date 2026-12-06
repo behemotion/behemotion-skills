@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the Claude Code plugin bundles from the canonical top-level skill folders.
+# Build the Claude Code plugin bundles from the canonical top-level skill folders
+# (and hooks/ for a plugin marked "hooks": true).
 #
 # Usage: bash scripts/build-plugins.sh            # (re)write plugins/ and .claude-plugin/marketplace.json
 #        bash scripts/build-plugins.sh --check    # exit 1 if they differ from a fresh build
@@ -31,15 +32,22 @@ fail() { echo "build-plugins: $*" >&2; errors=$((errors + 1)); }
 for i in $(seq 0 $(( $(jq '.plugins | length' "$spec") - 1 ))); do
   p() { jq -r ".plugins[$i].$1" "$spec"; }
   name="$(p name)"; dir="$out/plugins/$name"
-  mkdir -p "$dir/.claude-plugin" "$dir/skills"
+  mkdir -p "$dir/.claude-plugin"
 
   rows=""
-  for s in $(jq -r ".plugins[$i].skills[]" "$spec"); do
+  for s in $(jq -r ".plugins[$i].skills[]?" "$spec"); do
     [ -f "$root/$s/SKILL.md" ] || { fail "$name: skill '$s' has no top-level folder"; continue; }
-    rsync -a --exclude='.DS_Store' "$root/$s/" "$dir/skills/$s/"
+    mkdir -p "$dir/skills"; rsync -a --exclude='.DS_Store' "$root/$s/" "$dir/skills/$s/"
     desc="$(awk '/^description:/{sub(/^description:[ ]*/,""); print; exit}' "$root/$s/SKILL.md")"
     rows="$rows| \`$s\` | ${desc%%. Use when*}. |"$'\n'
   done
+
+  # A hooks plugin carries the top-level hooks/ folder (hooks.json + scripts), minus its tests.
+  if [ "$(p hooks)" = "true" ]; then
+    rsync -a --exclude='.DS_Store' --exclude='tests/' "$root/hooks/" "$dir/hooks/"
+    rows="$rows| hooks | See [hooks/README.md](hooks/README.md) for each hook, its rule and its scope. |"$'\n'
+  fi
+  [ -n "$rows" ] || fail "$name: no skills and no hooks"
 
   cp "$root/LICENSE" "$root/NOTICE.md" "$dir/"
   jq --argjson i "$i" '{
@@ -65,9 +73,9 @@ Generated from the canonical skill folders of [behemotion-skills]($(jq -r .homep
 
 Skills are namespaced as \`/$name:<skill>\`.
 
-## Skills
+## Contents
 
-| Skill | What it does |
+| Part | What it does |
 |---|---|
 $rows
 ## Licence

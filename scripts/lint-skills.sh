@@ -126,6 +126,10 @@ if [ $# -eq 0 ] && [ -f scripts/plugins.json ]; then
   bash scripts/build-plugins.sh --check >/dev/null 2>&1 \
     || err "plugins/" "out of date with the skill folders — run: bash scripts/build-plugins.sh (and bump the patch version in scripts/plugins.json)"
 fi
+# Full runs only: the hooks must pass their pipe-tests.
+if [ $# -eq 0 ] && [ -f hooks/tests/run.sh ]; then
+  bash hooks/tests/run.sh >/dev/null 2>&1 || err "hooks/" "pipe-tests fail — run: bash hooks/tests/run.sh"
+fi
 
 if [ "$errors" -eq 0 ]; then echo "clean (${#dirs[@]} skills)"; exit 0; fi
 echo "$errors error(s) in ${#dirs[@]} skills" >&2

@@ -13,9 +13,9 @@ Generated from the canonical skill folders of [behemotion-skills](https://github
 
 Skills are namespaced as `/behemotion-workflow:<skill>`.
 
-## Skills
+## Contents
 
-| Skill | What it does |
+| Part | What it does |
 |---|---|
 | `designing-features` | Turns a request for something new into an approved written design through a one-question-at-a-time dialogue, a choice between approaches with tradeoffs, incremental section approval, and a self-reviewed spec in docs/specs/, then hands off to writing-plans. |
 | `writing-plans` | Writes a bite-sized, test-first implementation plan to docs/plans/ from an approved spec, with exact file paths, interfaces, complete code, commands with expected output, a self-review, and a choice of execution mode. |
