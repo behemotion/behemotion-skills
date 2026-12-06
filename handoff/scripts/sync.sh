@@ -14,7 +14,7 @@
 #   - docs/handoffs/self/ (created if missing)
 #   - .claude/skills/{handoff,land-clean,deploy}/ from beheskills (and the same
 #     under .opencode/skills/ when the target has .opencode/). A skill whose
-#     SKILL.md contains "beheskills: local" is repo-specific and never touched.
+#     SKILL.md has the line `<!-- beheskills: local -->` is repo-specific and never touched.
 # The source repo gets the skill copies too, but its own HANDOFF.md is left alone.
 
 set -euo pipefail
@@ -61,13 +61,19 @@ while IFS= read -r slug; do slugs+=("$slug"); done < <(
 
 run() { if [ $dry_run -eq 1 ]; then echo "    (dry-run) $*"; else "$@"; fi; }
 
+# is_local FILE — true when an installed SKILL.md is repo-specific and must not be overwritten.
+# The marker counts only on a line of its own: canonical skills mention it in prose.
+is_local() {
+  grep -qxE '[[:space:]]*<!-- beheskills: local -->[[:space:]]*' "$1"
+}
+
 install_skills() {  # $1 = repo dir
   local repo="$1" root s dst
   for root in .claude/skills .opencode/skills; do
     [ "$root" = .opencode/skills ] && [ ! -d "$repo/.opencode" ] && continue
     for s in "${SKILLS[@]}"; do
       dst="$repo/$root/$s"
-      if [ -f "$dst/SKILL.md" ] && grep -q 'beheskills: local' "$dst/SKILL.md"; then
+      if [ -f "$dst/SKILL.md" ] && is_local "$dst/SKILL.md"; then
         echo "    keep  $root/$s (repo-specific)"
         continue
       fi
