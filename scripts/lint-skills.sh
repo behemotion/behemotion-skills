@@ -121,6 +121,12 @@ for d in "${dirs[@]}"; do
   done < <(grep -Eo '\]\(\.?/?[^)#:]+\)' "$f" | sed -E 's/^\]\(\.?\/?//; s/\)$//' | grep -v '^\.\.' | grep -v '^https\?' | grep -E '^[A-Za-z0-9_./-]+$' | sort -u)
 done
 
+# Full runs only: the plugin bundles must match a fresh build of the canonical folders.
+if [ $# -eq 0 ] && [ -f scripts/plugins.json ]; then
+  bash scripts/build-plugins.sh --check >/dev/null 2>&1 \
+    || err "plugins/" "out of date with the skill folders — run: bash scripts/build-plugins.sh (and bump the patch version in scripts/plugins.json)"
+fi
+
 if [ "$errors" -eq 0 ]; then echo "clean (${#dirs[@]} skills)"; exit 0; fi
 echo "$errors error(s) in ${#dirs[@]} skills" >&2
 exit 1
