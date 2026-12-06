@@ -5,13 +5,10 @@ description: Finds the root cause of a failure through four phases (investigate,
 
 # Debugging Systematically
 
-```
-NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
-```
-
-Until Phase 1 is complete, do not propose a fix. A symptom fix is a failure, even when
-the symptom goes away. The rule holds hardest when the issue looks simple, time is
-short, or a fix has already failed.
+Find the root cause before proposing a fix: no fix until Phase 1 is complete. A fix
+that only removes the symptom leaves the bug in place, and a guessed fix that fails
+costs more time than the investigation it skipped — including for one-line bugs and
+after a fix has already failed.
 
 Complete each phase before starting the next.
 
@@ -85,33 +82,22 @@ a sleep. Replace the sleep with a wait for the real condition:
 [condition-based-waiting.md](condition-based-waiting.md) (TypeScript helpers in
 `condition-based-waiting-example.ts`).
 
-To find which test leaves behind an unwanted file or directory, run
-`bash <this-skill-folder>/scripts/find-polluter.sh <path-that-appears> '<test-glob>'`
-from the project root. It runs test files one at a time and stops at the first that
-creates the path; set `TEST_CMD` if the runner is not `npm test`.
+A test that leaves an unwanted file or directory behind (test pollution): find it with
+`scripts/find-polluter.sh`, described in [root-cause-tracing.md](root-cause-tracing.md).
 
-## Red flags — stop and return to Phase 1
+## Back to Phase 1
 
-- "Quick fix for now, investigate later."
-- "Just try changing X and see."
-- Several changes made at once, then tests run.
-- "Skip the test, I'll check it by hand."
-- "It's probably X" without evidence.
-- "Not sure why, but this might work."
-- Adapting a pattern without having read the reference fully.
-- Listing fixes before tracing the data flow.
-- "One more attempt" after two or more failed fixes.
-- Each fix reveals a new problem in a different place.
-
-The user signals the same thing with "is that actually happening?", "will it show
-us…?", "stop guessing", or "are we stuck?" — treat any of these as a return to Phase 1.
+Return to Phase 1 when a proposed fix rests on "probably" rather than evidence, when
+several changes were made before re-running, when each fix exposes a problem somewhere
+else, or when the user questions whether the cause is confirmed ("is that actually
+happening?", "stop guessing").
 
 ## When there truly is no root cause
 
 If investigation shows the cause is environmental, timing-dependent, or external:
 record what was investigated, add appropriate handling (retry, timeout, clear error
-message), and add logging or monitoring for next time. Most "no root cause" verdicts
-are incomplete investigations; be sure Phase 1 was finished first.
+message), and add logging or monitoring for next time. Reach this verdict only after
+Phase 1 is complete.
 
 ## Long investigations
 

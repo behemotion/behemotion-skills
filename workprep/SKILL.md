@@ -38,12 +38,12 @@ repos get renamed, and a forge redirects the old name for reads but drops writes
 | 1 | Worktrees | `git worktree list --porcelain`; for each: `git -C <path> status --porcelain` | only the main worktree remains |
 | 2 | Working tree | `git status --porcelain --untracked-files=all` | empty |
 | 3 | Stashes | `git stash list` | empty |
-| 4 | Local branches | `git branch -vv`; `git branch --no-merged origin/$BASE` | only `BASE` (and long-lived branches) remain. **Squash-merge fallback:** a branch is merged if `git diff origin/$BASE...<branch>` is empty or its PR is merged |
+| 4 | Local branches | `git branch -vv`; `git branch --no-merged origin/$BASE` | only `BASE` (and long-lived branches) remain. **Squash-merge fallback:** a branch is merged if its PR is merged, or `git cherry origin/$BASE <branch>` prints no `+` lines, or `git diff origin/$BASE <branch> -- $(git diff --name-only origin/$BASE...<branch>)` is empty |
 | 5 | Unpushed work | `git log --branches --not --remotes --oneline` | empty |
 | 6 | Gone upstreams | `git branch -vv \| grep ': gone]'` | none |
 | 7 | Remote branches | `git branch -r --no-merged origin/$BASE` | only long-lived branches (`staging`, etc.) |
 | 8 | Release lag | `git log --oneline origin/$BASE..origin/staging` (if a staging branch exists) | empty, or `git diff origin/$BASE origin/staging` is empty |
-| 9 | Open PRs | Gitea MCP `list_repo_pull_requests` (state open), or `gh pr list` on GitHub | none of the user's left open |
+| 9 | Open PRs | the Gitea MCP server's `list_repo_pull_requests` tool (state open), or `gh pr list` on GitHub | none of the user's left open |
 | 10 | Deployed | the method `DEPLOY.md` names; e.g. GitOps: read the pin file (`prod/<repo>.yaml` in the gitops repo) and compare its sha with `git rev-parse origin/$BASE` | the prod sha equals the tip of `origin/$BASE`, or the commits in between change no deployable files |
 | 11 | Checkout | `git branch --show-current`; `git status -sb` | on `BASE`, level with `origin/$BASE` |
 
@@ -58,13 +58,14 @@ them in three kinds:
 **A. Safe cleanup — do without asking.** Nothing is lost.
 
 - `git worktree remove <path>` for a clean worktree whose branch is merged; `git worktree prune`
-- `git branch -d <branch>` for a branch merged into `origin/$BASE` (`-D` only when it is
-  squash-merged as shown by check 4's fallback)
+- `git branch -d <branch>` for a branch merged into `origin/$BASE`
 - `git checkout $BASE && git pull --ff-only`
 
-**B. Finishing in-flight work — do after one confirmation.** These are outward-facing.
-Follow the repo's own flow from Phase 1; do not invent one.
+**B. Finishing in-flight work — do after one confirmation.** These are outward-facing
+or discard commits. Follow the repo's own flow from Phase 1; do not invent one.
 
+- `git branch -D <branch>` for a branch check 4's squash-merge fallback shows merged
+  (name the PR or the empty diff that proves it)
 - push an unpushed branch and open its PR
 - merge an open PR of the user's whose checks are green
 - deploy staging and check the result, where the flow has a staging step
@@ -78,8 +79,8 @@ commit it and send it through the flow (it joins group B), keep it as an accepte
 exception, or remove it. An accepted exception counts as clean and is shown as
 `✅ … (kept: <what>)`.
 
-Show the plan and ask **once**, with `AskUserQuestion`: one question for group B as a
-whole (run all / pick steps / none), and one multiSelect per kind of group C leftover.
+Show the plan and ask the user **once**: one question for group B as a whole (run all /
+pick steps / none), and one multi-choice question per kind of group C leftover.
 Say plainly what a release carries: name every PR and every migration that would go to
 production with it. If a standing instruction (CLAUDE.md, memory) already authorises a
 step, do not ask for it again.
@@ -140,9 +141,7 @@ order, so that doing them and running `/workprep` again ends in READY.
 
 ## Common mistakes
 
-- Stopping after the report. The report is the start; the result is a READY repo.
 - Asking before every step. Confirm the plan once, then carry it through.
-- Trusting `git branch --merged` alone. Squash-merged branches show as unmerged, so use the check 4 fallback.
 - Checking against local `main` instead of `origin/main` after the fetch.
 - Calling a branch "merged" because it reached `staging`. Merged means reachable from `origin/$BASE`.
 - Calling a commit "deployed" because a PR merged. Many repos deploy by hand; read the pin.

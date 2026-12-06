@@ -9,8 +9,7 @@
 ## Dispatch shape
 
 Dispatch a general-purpose subagent with description
-`Implement Task N: <task name>`, an explicitly chosen model (subagent.md §
-Model selection), and the prompt below with placeholders filled.
+`Implement Task N: <task name>`, an explicitly chosen model, and the prompt below with placeholders filled.
 
 ## Prompt
 
@@ -52,7 +51,7 @@ review is scheduled after you report, and a reviewer you spawn duplicates it.
 - Follow established patterns; do not restructure outside your task.
 
 ## When you are in over your head
-Bad work is worse than no work; escalating is never penalised. Stop and
+Escalating is expected and costs nothing. Stop and
 report BLOCKED or NEEDS_CONTEXT when the task needs an architectural choice
 between valid approaches, needs code understanding you cannot find, makes
 you unsure your approach is right, needs restructuring the plan did not

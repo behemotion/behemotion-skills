@@ -9,8 +9,7 @@
 ## Dispatch shape
 
 Dispatch a general-purpose subagent with description
-`Review Task N (spec + quality)`, an explicitly chosen model (subagent.md §
-Model selection), and the prompt below. It returns two verdicts: spec
+`Review Task N (spec + quality)`, an explicitly chosen model, and the prompt below. It returns two verdicts: spec
 compliance and task quality.
 
 ## Prompt
@@ -79,7 +78,7 @@ behaviour, a missed requirement, damage you would block a merge over
 (duplicated logic blocks, swallowed errors, tests that assert nothing).
 Broader coverage and polish are Minor. Something this rubric calls a defect
 that the plan explicitly mandates is still Important, labelled
-plan-mandated — the human decides. Note what was done well first.
+plan-mandated — the user decides.
 
 ## Output
 Begin directly with the spec verdict. Every line is a verdict, a finding

@@ -24,13 +24,13 @@ Worth it:
 - before a large refactor, to get a baseline
 - after fixing a subtle bug
 
-Never skip a review because the change "is simple".
+Small changes get reviewed too: they are cheap to review and often carry the overlooked edge case.
 
 ### How
 
 1. Fix the git range:
    ```bash
-   BASE_SHA=$(git merge-base origin/main HEAD)   # or the commit before the task: git rev-parse HEAD~1
+   BASE_SHA=$(git merge-base origin/<base> HEAD)   # <base> = the branch the work forked from; or the commit before the task: git rev-parse HEAD~1
    HEAD_SHA=$(git rev-parse HEAD)
    ```
    Commit the work first; the reviewer reads commits, not the working tree.
@@ -85,10 +85,7 @@ If pushback turns out wrong, say so in one line and move on: "Checked — X does
 
 Acknowledge correct feedback by stating the fix: "Fixed — `parse()` now rejects empty input (src/parse.ts:42)." Or just fix it and let the diff speak.
 
-Never write:
-- "You're absolutely right!", "Great point!", "Excellent feedback!"
-- "Thanks for catching that" or any other thanks
-- "Let me implement that now" before verifying
+Skip praise and thanks ("You're absolutely right!", "Great point!") and do not promise a change before verifying it: the reply states what was checked and what changed.
 
 Example of verification instead of agreement:
 

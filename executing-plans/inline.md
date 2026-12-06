@@ -48,13 +48,5 @@ Important findings yourself, in one pass. Each fix is proved by a test:
 4. Ledger `Final: fixed <finding> — <test> RED→GREEN, suite <N>/<N>`.
 
 A fix without a test that failed first is unverified. No re-review is
-dispatched: the covering test and the green suite answer it.
-
-## Red flags
-
-- "I remember what Task N says" — read the brief; memory is a summary.
-- "I'll run the suite at the end instead" — per-step runs locate breakage;
-  `task-done` is the contract, not a substitute.
-- "I'll write the ledger after a few tasks" — a context reset does not wait.
-- "I read my diff; the final reviewer is redundant" — same author, same blind spots.
-- "I'll fix the minors while I'm here" — ledger them; the user decides.
+dispatched: the covering test and the green suite answer it. Minor findings are
+ledgered, not fixed; the user decides on them.

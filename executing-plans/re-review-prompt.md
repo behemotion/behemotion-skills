@@ -5,7 +5,7 @@ that each finding was addressed and that the fix broke nothing — it is not a
 fresh review.
 
 Dispatch a general-purpose subagent with description
-`Re-review Task N fix round R` and an explicitly chosen model (cheap to mid
+`Re-review Task N fix round R` and an explicitly chosen model (cheap or mid-tier
 for small fix diffs).
 
 ```

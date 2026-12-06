@@ -1,31 +1,26 @@
 ---
 name: land-clean
-description: Lands finished work on main with a clean, human-authored history — takes uncommitted changes, stashes and the current feature branch or worktree as-is, verifies the test suite, writes proper commits, strips AI-agent watermarks from commit messages and content, merges to main, pushes, and removes the landed branch and worktree; on a feature branch it offers merge, pull request, keep or discard. Prefers the latest work on conflicts. Use when work is finished and must be committed, merged or landed, when a development branch or worktree is complete, when finishing a plan, or when agent attribution must be removed from history before pushing.
+description: Lands finished work on main with a clean, human-authored history — commits the latest work, strips AI-agent watermarks from messages and content, verifies the tests, merges or opens a pull request, pushes, and removes the landed branch and worktree. Use when work is finished and must be committed, merged or landed, when a development branch or worktree is complete, when finishing a plan, or when agent attribution must be removed from history before pushing.
 ---
 
-# /land-clean
+# Land clean
 
 Land the latest work on `main` with a clean, human-authored-looking history:
-proper commits, no AI watermarks, no broken tree. Runs in six steps. Do not
-skip the verification halves of steps 2, 3, and 5 — they are what makes the
-rewrite safe.
+proper commits, no AI watermarks, no broken tree. Steps 0–6; the verification halves of Steps 2, 3 and 5 are
+what make the rewrite safe, so run them every time.
 
-The skill is runtime-portable: every instruction is a plain action (run X,
-check Y, ask the user). "Ask the user" means whatever interactive primitive
-the runtime offers.
+## Step 0 — Preconditions
 
-## Step 0 — Never do these
-
-- **Never rewrite commits already pushed to a shared branch** without asking
-  the user first (force-pushing rewritten history breaks collaborators). If the
+- **Pushed commits are not rewritten** without asking the user first
+  (force-pushing rewritten history breaks collaborators). If the
   target commits exist on `origin/main`, stop and ask. Commits on a local-only
   branch, or on `main` not yet pushed, are safe to rewrite.
-- **Never strip a human `Co-Authored-By`**. Only trailer/footer lines that
+- **Human `Co-Authored-By` lines stay.** Only trailer/footer lines that
   identify an AI agent are watermarks (see Step 2's inventory).
-- **Never change file content while cleaning messages.** The tree hash before
+- **Cleaning messages leaves file content alone.** The tree hash before
   and after the rewrite must be byte-identical (Step 3 verifies this).
-- **Never merge with a red test suite** (Step 5).
-- **Never commit agent/operator docs.** In BEHEMOTION repos `AGENTS.md`,
+- **A red test suite blocks the merge** (Step 5).
+- **Agent/operator docs are never committed.** In BEHEMOTION repos `AGENTS.md`,
   `CLAUDE.md`, `CONNECTIONS.md`, `HANDOFF.md`, `HARNESS-DIVERGENCES.md`,
   `docs/handoffs/`, `docs/history/` and `.claude/` are local-only
   (CONVENTIONS §11). If one shows up staged or tracked, unstage it
@@ -58,7 +53,8 @@ and any local commits on the current branch or unpushed `main`.
 
 Then, before any rewrite:
 
-1. **Tests first.** Run the repo's suite on the work as it stands. Red →
+1. **Tests first.** Run the repo's suite on the work as it stands (discover
+   it: `uv run pytest -q` / `npm test` / `just test` / CI config). Red →
    report the failures and stop; nothing is landed on a red suite.
 2. **Detect the workspace** while still inside it (Step 5 changes directory):
    ```
@@ -114,10 +110,10 @@ unlisted shape.
 ### 2b. File content (hit ≠ watermark — judge each)
 
 ```
-git grep -inE 'claude|anthropic|copilot|codex|cursor|generated with (claude|ai)|🤖' <branch> -- . ':(exclude)AGENTS.md' ':(exclude)CLAUDE.md' ':(exclude).claude' ':(exclude)docs/handoffs'
+git grep -inE 'claude|anthropic|copilot|codex|cursor|generated with (claude|ai)|🤖' <branch> -- $(git diff --name-only <base>..<branch>) ':(exclude)AGENTS.md' ':(exclude)CLAUDE.md' ':(exclude).claude' ':(exclude)docs/handoffs'
 ```
 
-Keep (legitimate mentions — do NOT touch):
+Keep (legitimate mentions — leave as is):
 
 - Product/consumer names in code, tests, and tables (`claude-code` as an MCP
   client name, `test_claude_code_shape`).
@@ -141,15 +137,16 @@ When a hit is ambiguous, list it and ask. Never bulk-delete.
 Prerequisites: `git-filter-repo` on PATH (`which git-filter-repo`). If absent,
 fall back to `git filter-branch -f --msg-filter` over the same range.
 
-Record the tree hash first, then rewrite the branch's messages only:
+Record the tree hash first, then rewrite the messages of the commits being
+landed only (`<base>..<branch>` — never history already on `<base>`):
 
 ```
 git rev-parse <branch>^{tree}                      # BEFORE — write it down
-git filter-repo --refs <branch> --force --message-callback '
+git filter-repo --refs <base>..<branch> --force --message-callback '
 import re
-wm = re.compile(rb"^(co-authored-by:.*(\bclaude\b|\banthropic\b|\bcopilot\b|\bcodex\b|\bcursor\b|\bgemini\b|\bwindsurf\b|\baider\b|\bopencode\b|\bopenai\b)|generated with |$)", re.I)
-kept = [l for l in message.split(b"\n") if not wm.match(l) and l != b"\xf0\x9f\xa4\x96"]
-message = b"\n".join(kept).rstrip(b"\n")
+wm = re.compile(rb"^\W*(co-authored-by:.*(\bclaude\b|\banthropic\b|\bcopilot\b|\bcodex\b|\bcursor\b|\bgemini\b|\bwindsurf\b|\baider\b|\bopencode\b|\bopenai\b)|generated with )", re.I)
+kept = [l for l in message.split(b"\n") if not wm.match(l) and l.strip() != b"\xf0\x9f\xa4\x96"]
+message = re.sub(rb"\n{3,}", b"\n\n", b"\n".join(kept)).rstrip(b"\n")
 return message + (b"\n" if message else b"")
 '
 ```
@@ -159,11 +156,11 @@ in Step 2a. If author/committer emails are watermarked, add
 `--email-callback` / `--name-callback`; stop and confirm with the user first,
 since that changes attributed authorship.)
 
-Then verify ALL of:
+Then verify all of:
 
 ```
 git rev-parse <branch>^{tree}                      # must equal BEFORE
-git log <base>..<branch> --format='%B' | grep -icE 'claude|anthropic|copilot|codex|cursor|generated with'   # must print 0
+git log <base>..<branch> --format='%B' | grep -icE '^\W*(co-authored-by:.*(claude|anthropic|copilot|codex|cursor|gemini|windsurf|aider|opencode|openai)|generated with)'   # must print 0
 git log <base>..<branch> --oneline                 # same subjects, same count
 ```
 
@@ -189,8 +186,8 @@ ones. Rules:
 
 ## Step 5 — Verify, then merge
 
-1. Run the repo's test suite (discover it: `uv run pytest -q` / `npm test` /
-   `just test` / CI config). A merge with a red suite is not a landing.
+1. Run the test suite again (as in Step 1.1) if anything changed since. A
+   merge with a red suite is not a landing.
 2. Merge in the repo's own history style. From a linked worktree, run the
    merge from the main checkout
    (`cd "$(git -C "$GIT_COMMON/.." rev-parse --show-toplevel)"`) — `main`

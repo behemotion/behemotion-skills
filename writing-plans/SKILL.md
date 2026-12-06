@@ -5,7 +5,7 @@ description: Writes a bite-sized, test-first implementation plan to docs/plans/ 
 
 # Writing Plans
 
-Write the plan for an engineer who has never seen this codebase or this spec: skilled, but new to the toolset and the problem domain, and not strong at test design. Give them every decision: which files, which names and signatures, which values from the spec, which tests prove each task, and the code itself. Break it into bite-sized tasks.
+Write the plan for an engineer who has never seen this codebase or this spec: skilled, but new to the toolset and the problem domain. Give them every decision: which files, which names and signatures, which values from the spec, which tests prove each task, and the code itself. Break it into bite-sized tasks.
 
 Save to `docs/plans/YYYY-MM-DD-<feature>.md` (user preferences for location override this). Execution happens in an isolated workspace; skill `working-in-worktrees` creates it at execution time, not now.
 
@@ -38,7 +38,7 @@ Every plan starts with:
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SKILL: use `executing-plans` (subagent mode recommended, or inline mode) to implement this plan task by task — or, when continuing in a fresh session, first use `handoff` with target `self` to write a resume document, then resume with `act` on it. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** use skill `executing-plans` (subagent mode recommended, or inline mode) to implement this plan task by task — or, when continuing in a fresh session, first use `handoff` with target `self` to write a resume document, then resume with `act` on it. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [one sentence: what this builds]
 
@@ -122,13 +122,6 @@ Every step carries the actual content. These are plan failures:
 - "similar to Task N" — repeat the code; tasks may be read out of order
 - a code step that says what to do without showing the code
 - a type, function or method no task defines
-
-### Remember
-
-- Exact file paths always
-- Complete code in every step — if a step changes code, show the code
-- Exact commands with expected output
-- DRY, YAGNI, TDD, frequent commits
 
 ## 5. Self-review
 

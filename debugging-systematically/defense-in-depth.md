@@ -55,8 +55,3 @@ logger.debug('About to git init', { directory, cwd: process.cwd(), stack: new Er
 3. Add the appropriate check at each layer.
 4. Test each layer independently: bypass layer 1 and confirm layer 2 catches it, and
    so on.
-
-In practice each layer catches cases the others miss: alternative code paths skip
-entry validation, mocks skip business-logic checks, platform differences need
-environment guards, and instrumentation exposes structural misuse. Do not stop at one
-validation point.

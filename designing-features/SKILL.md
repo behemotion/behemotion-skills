@@ -5,11 +5,11 @@ description: Turns a request for something new into an approved written design t
 
 # Designing Features
 
-Find out what the user actually wants, and why, before anything gets built. The belief "I know what they want" is usually thinner than it feels; the why lets you make the hundred unmentioned decisions the way they would.
+Find out what the user actually wants, and why, before anything gets built. The why lets you make the hundred unmentioned decisions the way they would.
 
-## Hard gate
+## Approval before building
 
-Nothing gets built until the user approves the written design. Building includes product code, scaffolding, installing dependencies, creating projects, and starting any implementation skill. Reading and exploring are fine.
+Nothing gets built until the user approves the written spec. Building includes product code, scaffolding, installing dependencies, creating projects, and starting any implementation skill. Reading and exploring are fine.
 
 Exceptions: the user opted out of the questions (the skill ends), or the user agreed to a throwaway spike (see "Spikes"). After approval, the only next step is skill `writing-plans`.
 
@@ -115,7 +115,7 @@ Link the spec and list the calls you made so the user can check those while read
 
 ### 10. Hand off
 
-Use skill `writing-plans`, and no other skill. If the session must end before the plan is written, use skill `handoff` with target `self` so the next session resumes with skill `act` on that handoff file.
+Use skill `writing-plans`. If the session must end before the plan is written, use skill `handoff` with target `self` so the next session resumes with skill `act` on that handoff file.
 
 ## Show, don't tell
 
@@ -127,9 +127,9 @@ When seeing beats reading, sketch it in text: a few lines of what they would see
 
 ## Spikes
 
-A quick throwaway build is often the cheapest way to learn what they want or whether something works; offer one when it would help, and get out of the way when they just want to spike. Spikes get minimal or no tests and skip plan, implementation and review. Bring what it taught back into the conversation. Keeping what a spike produced is a new request and goes back through the hard gate.
+A quick throwaway build is often the cheapest way to learn what they want or whether something works; offer one when it would help, and get out of the way when they just want to spike. Spikes get minimal or no tests and skip plan, implementation and review. Bring what it taught back into the conversation. Keeping what a spike produced is a new request and goes back through approval before building.
 
-## Red flags
+## Common mistakes
 
 - Offering a menu of what they might want before they described it — options steer; ask them to describe first.
 - Filling in defaults silently — say them out loud; an unheard default cannot be rejected.

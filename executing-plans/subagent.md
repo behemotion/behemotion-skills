@@ -11,7 +11,6 @@
 - 5. Complete the task
 - Final review fixes
 - Waiting on subagents
-- Red flags
 
 ## Roles
 
@@ -32,19 +31,19 @@ session's, usually the most expensive.
 
 | Work | Model |
 |---|---|
-| Plan contains the complete code; single-file mechanical fix | cheapest |
-| Implementer working from prose; multi-file integration; debugging | standard (mid-tier floor) |
+| Plan contains the complete code; single-file mechanical fix | cheap |
+| Implementer working from prose; multi-file integration; debugging | mid-tier |
 | Design judgment, broad codebase understanding | most capable |
-| Task review | scale to the diff's size and risk; mid-tier floor |
-| Scoped re-review of a small fix diff | cheap to mid |
+| Task review | scale to the diff's size and risk; at least mid-tier |
+| Scoped re-review of a small fix diff | cheap or mid-tier |
 | Fix rounds 4–5 | one tier above the stuck implementer |
 | Final whole-branch review | most capable |
 
-Turn count beats token price: the cheapest models often take 2–3× the turns
+Turn count beats token price: cheap models often take 2–3× the turns
 on multi-step work and cost more overall.
 
 **Batch small same-shape work.** Several tiny, independent edits of the same
-kind (one constant, one field, one-line fix across files) go to ONE
+kind (one constant, one field, one-line fix across files) go to one
 implementer with a brief listing every file and its change, reviewed as one
 diff. Keep one dispatch per task for work that needs its own judgment, tests,
 or review surface.
@@ -135,7 +134,7 @@ A round = one fix dispatch + one scoped re-review. **Five rounds maximum.**
   on the smallest change that unblocks dependents, ledger
   `Task <N>: Ruling: <finding> — <decision and why>`, carry it into the next dispatch.
 
-Adjudicate only at the cap; earlier is pre-judging under another name.
+Adjudicate only at the cap.
 
 ## 5. Complete the task
 
@@ -149,7 +148,7 @@ nor parked with a ruling.
 
 ## Final review fixes
 
-After the final review (SKILL.md § Final review), dispatch ONE fix subagent
+After the final review (SKILL.md § Final review), dispatch one fix subagent
 with the complete Critical/Important list — never one fixer per finding. Then
 exactly one scoped re-review of the fix range with `re-review-prompt.md`.
 Residual findings are adjudicated as in the breaker. No second fix wave;
@@ -162,11 +161,3 @@ Keep doing local work (ledger, packaging the next review, reading reports)
 while children run. When idle, wait in bounded stretches of a few minutes,
 never short polling and never one open-ended wait; between stretches post one
 status line, list live children, and chase any that finished silently.
-
-## Red flags
-
-- "Close enough on spec" — spec gaps mean not done.
-- "I'll fix it myself, dispatching is overhead" — resume the implementer.
-- "One more round will converge" — past the cap the failure is structural; adjudicate.
-- "The fix was small, skip the re-review" — every round ends with one.
-- "This finding is obviously wrong, drop it" — rule at the cap, in the ledger; silent discards are forbidden.

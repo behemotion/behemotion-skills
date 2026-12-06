@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Executes a written implementation plan task by task in one of three modes — inline (the agent implements each task itself with test gates), subagent (a fresh implementer subagent per task plus a review gate after each), or parallel (independent problems dispatched to concurrent subagents) — keeping a ledger that survives context loss, verifying every task, and finishing through land-clean. Use when a plan from writing-plans is ready to implement, when asked to execute, run, implement or continue a plan, when resuming plan work from a handoff, or when facing two or more independent failures or tasks that can be worked on concurrently.
+description: Executes a written implementation plan task by task — inline, with a subagent and review gate per task, or as parallel subagents for independent problems — keeping a ledger that survives context loss and finishing through land-clean. Use when a plan from writing-plans is ready to implement, when asked to execute, run, implement or continue a plan, when resuming plan work from a handoff, or when facing two or more independent failures or tasks that can be worked on concurrently.
 ---
 
 # Executing plans
@@ -41,7 +41,7 @@ handoff records:
 - the next concrete step
 
 The fresh session resumes with skill `act` on that handoff file, then reads
-the ledger before touching code. Never let a plan die with the context.
+the ledger before touching code.
 
 ## How a run behaves
 
@@ -49,8 +49,8 @@ the ledger before touching code. Never let a plan die with the context.
 - **Rulings, not stalls.** Conflicts, ambiguities and plan defects are yours to
   decide. The spec is the binding authority; the plan is its argument; your
   judgment settles what neither answers. Ledger each decision as
-  `Ruling: <decision> — <why> — <cost if wrong>` and keep going. An
-  unledgered deviation from the plan is a decision made in secret.
+  `Ruling: <decision> — <why> — <cost if wrong>` and keep going —
+  a deviation missing from the ledger is invisible to the reviewer and the next session.
 - **Four things stop you, only these:** an irreversible or destructive
   operation; a security-sensitive action; a side effect outside the worktree
   that needs consent (merge, push to a shared branch, publish); a plan so

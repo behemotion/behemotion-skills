@@ -5,12 +5,9 @@ description: Requires running the command that proves a claim, reading its full 
 
 # Verifying Before Completion
 
-```
-NO COMPLETION CLAIM WITHOUT FRESH VERIFICATION EVIDENCE
-```
-
-If the proving command has not been run since the last change, the claim cannot be
-made. This covers every way of saying it: "done", "fixed", "passes", "works", "should
+State that work is done, fixed or passing only after the command that proves it has
+run since the last change and its output has been read. A claim without fresh evidence
+is a guess, and the user acts on it. This covers every way of saying it: "done", "fixed", "passes", "works", "should
 be fine now", "looks good", and any wording that implies success.
 
 ## The gate
@@ -44,8 +41,6 @@ what was and was not verified instead of implying it all was.
 ## Patterns
 
 - **Tests:** run the suite, see `34/34 passed`, then say "all 34 tests pass".
-- **Regression test:** write it → run (pass) → revert the fix → run (must fail) →
-  restore the fix → run (pass).
 - **Requirements:** re-read the plan or spec, turn it into a checklist, verify each
   item, then report completion or the gaps by name.
 - **Delegated work:** read the subagent's report, inspect the actual diff, run the
@@ -53,19 +48,8 @@ what was and was not verified instead of implying it all was.
 - **Failures seen along the way:** name every failure in the report, including ones
   not caused by this change. Omitting a red result falsifies the report.
 
-## Red flags — stop and run the gate
+- **Handoffs:** a handoff written with skill `handoff` (target `self`) states what was
+  verified and what was not, by the same standard.
 
-- Words like "should", "probably", "seems to", "looks correct".
-- Expressing satisfaction ("Great", "Perfect", "Done") before seeing output.
-- About to commit, push, or open a pull request with no fresh run.
-- Trusting a subagent's or tool's report of success.
-- Relying on a partial check, or a check of something adjacent (lint for a build).
-- "Just this once", "I'm confident", tiredness, wanting the task over.
-
-## When it applies
-
-Before any statement about the state of the work, and before committing, pushing,
-opening a pull request, marking a task complete, starting the next task, or handing
-work to someone else. When a long task has to continue in a fresh context, the
-handoff written with skill `handoff` (target `self`) states what was verified and
-what was not, by the same standard.
+Hedged wording ("should", "probably", "looks correct") in a status means the gate has
+not been passed yet: run it.

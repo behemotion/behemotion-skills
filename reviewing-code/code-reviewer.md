@@ -1,10 +1,5 @@
 # Code reviewer prompt template
 
-## Contents
-
-- Template (the subagent's whole prompt)
-- Placeholders
-
 ## Template
 
 Replace every `{…}` placeholder, then send the block below as the reviewer subagent's prompt.
@@ -77,10 +72,3 @@ line each with the reason. Write "none" if you set nothing aside.
 Ready to merge: Yes | No | With fixes
 Reason: one or two sentences.
 ```
-
-## Placeholders
-
-- `{DESCRIPTION}` — brief summary of what was built.
-- `{PLAN_OR_REQUIREMENTS}` — plan or spec path, task text, or requirements.
-- `{BASE_SHA}` — commit before the work.
-- `{HEAD_SHA}` — last commit of the work.

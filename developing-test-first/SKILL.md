@@ -10,12 +10,10 @@ A test never seen failing has not proven it can catch anything.
 
 ## The rule
 
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
-
-Production code written before its test gets deleted, not kept "as reference" and
-not adapted while the tests are written. Re-implement it from the tests.
+Write a failing test before the production code it covers. If code was written
+first — a spike, a manual check, an earlier session — set it aside and rebuild it
+from the tests: a test written to fit existing code passes by construction and
+proves nothing, and tests added "later" are rarely added.
 
 Applies to features, bug fixes, refactors, and behavior changes. Exceptions only with
 the user's explicit agreement: throwaway prototypes, generated code, configuration
@@ -25,7 +23,7 @@ files. Exploring first is fine; throw the exploration away and start test-first.
 
 1. **RED — write one failing test.** One behavior, a name that describes it, real code
    (mocks only when unavoidable). Write the API you wish existed and assert on it.
-2. **Watch it fail.** Run the test. Mandatory. Confirm that:
+2. **Watch it fail.** Run the test and confirm that:
    - it fails rather than errors (an error means fix the test setup and re-run);
    - the failure message is the one expected;
    - it fails because the behavior is missing, not because of a typo.
@@ -45,28 +43,8 @@ files. Exploring first is fine; throw the exploration away and start test-first.
    Re-run after each step; add no behavior.
 6. **Repeat** with the next failing test for the next behavior.
 
-## Example: bug fix
-
-Bug: an empty email is accepted.
-
-```typescript
-test('rejects empty email', async () => {
-  const result = await submitForm({ email: '' });
-  expect(result.error).toBe('Email required');
-});
-```
-
-Run → `FAIL: expected 'Email required', got undefined` (the right failure). Then:
-
-```typescript
-function submitForm(data: FormData) {
-  if (!data.email?.trim()) return { error: 'Email required' };
-  // ...
-}
-```
-
-Run → pass; run the full suite → pass. Every bug fix starts with a test that
-reproduces it; never fix a bug without one.
+Bug fixes follow the same cycle: the first test reproduces the bug and fails with the
+reported symptom.
 
 ## Writing the tests themselves
 
@@ -82,17 +60,15 @@ Before writing or changing any test, adding a mock, or adding a test helper, rea
 A good test is minimal (an "and" in its name means split it), named for the behavior,
 and shows the intended API.
 
-## Red flags — stop, delete the code, restart test-first
+## When the cycle broke
 
-- Production code exists before its test.
-- A test was written after the implementation, or is planned "later".
-- A new test passed on its first run.
-- The failure cannot be explained.
-- "Already tested it manually."
-- "Tests after achieve the same thing" / "it's the spirit, not the ritual".
-- "Keep it as reference" / "adapt the existing code".
-- "Too much time sunk to delete it."
-- "Too simple to test" / "this case is different".
+- Production code exists without a failing test behind it, or a test is planned for
+  "later" → set the code aside and restart at step 1. A manual check does not count:
+  it cannot be re-run when the code changes.
+- Short on time with code already written → writing tests around that code is not a
+  shortcut to test-first (those tests pass by construction). Rebuild from tests, or tell
+  the user plainly that the code is untested and let them decide; do not push it as done.
+- A test failed for a reason you cannot explain → find out why before writing code.
 
 ## When stuck
 
@@ -113,5 +89,4 @@ and shows the intended API.
 - [ ] Tests exercise real code; any mock is justified
 - [ ] Edge cases and error paths are covered
 
-A box that cannot be ticked means test-first was skipped: go back and do it. Before
-claiming the work is done, use skill `verifying-before-completion`.
+An unticked box means a step was skipped: go back to it. Before claiming the work is done, use skill `verifying-before-completion`.

@@ -236,6 +236,6 @@ Over MCP the same outcomes arrive as `ok: false` data (10–13) or tool errors (
 - Workspaces need the model directory in a git work tree; outside one, writes still happen
   and `commit.committed` is false.
 
-# Verbs
+## Verbs
 
 Arguments, outputs and caveats for every verb (inspect, loops, trace, search, validate, fmt, apply, rename, fix-refs, workspace, diff, review, hook, verify-baseline, language, run, series, runs, compare, calibrate, sensitivity, dominance, convert, data, scenario-schema, scenario-validate, scenario-run, facts-check, health, skill): see [verbs.md](verbs.md).

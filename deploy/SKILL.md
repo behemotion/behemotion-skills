@@ -11,20 +11,20 @@ whose deployment needs more than its runbook can say replaces this skill with it
 `.claude/skills/deploy/SKILL.md` containing the line `<!-- beheskills: local -->`, and
 `sync.sh` then leaves it alone.
 
-Runtime-portable: every instruction is a plain action (run X, check Y, ask the user).
+## Step 0 — Preconditions
 
-## Step 0 — Never do these
+Stop at the first one that fails.
 
-- **Never deploy without a runbook.** No `DEPLOY.md` at the repo root → stop and tell the user the
+- **A runbook exists.** No `DEPLOY.md` at the repo root → stop and tell the user the
   repo is not deployable (its `AGENTS.md` "Repo docs" table says why). Do not improvise a deploy
   from `README.md`, compose files or memory.
-- **Never deploy from a dirty or unpushed tree.** `git status --short --branch` must be clean, on
+- **The tree is clean and pushed.** `git status --short --branch` must be clean, on
   the branch the runbook names (default `main`), and level with its remote. Unlanded work → run
   `/land-clean` first.
-- **Never put a secret anywhere but where `DEPLOY.md` § Configuration & secrets says it lives.** No
-  values in commands you echo, in tracked files, or in the report.
-- **Never bump minor or major without the user's explicit approval.** Patch only by default.
-- **Never skip Verify.** A deploy without the runbook's verification steps is not done.
+- **Secrets stay where `DEPLOY.md` § Configuration & secrets says they live** — never in echoed
+  commands, tracked files or the report.
+- **Version bumps are patch only** unless the user explicitly approves minor or major.
+- **Verify is part of the deploy** (Step 4): without it the deploy is not done.
 
 ## Step 1 — Read
 
@@ -37,7 +37,8 @@ Runtime-portable: every instruction is a plain action (run X, check Y, ask the u
 ## Step 2 — Pre-flight
 
 1. Run the suite exactly as `AGENTS.md` § Build / test lists it (it mirrors CI). Red → stop.
-2. If the repo ships a beheaxi CLI: `uv run beheaxi conformance "<slug>" --json` exits 0.
+2. If the repo ships a beheaxi CLI: `uv run beheaxi conformance "<slug>" --json` exits 0 (needs `uv`
+   and beheaxi in the dev dependencies; if missing, note it in the report and continue).
 3. Version consistency: every place the runbook names (pyproject, chart, CHANGELOG heading, tag)
    carries the same new version.
 
@@ -49,7 +50,8 @@ destructive (migrations, data moves, credential rotation).
 
 ## Step 4 — Verify
 
-Execute `DEPLOY.md` § Verify. At minimum: the health endpoint answers `{"status": "ok"}` and the
+Execute `DEPLOY.md` § Verify. At minimum: the health check the runbook names passes (`/healthz` answering
+`{"status": "ok"}` for HTTP services) and the
 release's headline change works once through the live surface. Failure → `DEPLOY.md` § Rollback,
 then report.
 

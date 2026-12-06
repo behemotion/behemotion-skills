@@ -31,7 +31,7 @@ Shared state but separable work → run the agents one after another instead.
      public interfaces). Ban the lazy fix explicitly ("do not just raise timeouts").
    - **Output:** a short summary of root cause and changes made.
 3. **Dispatch every brief together** so they run concurrently. Specify each
-   subagent's model explicitly (cheap for mechanical fixes, standard for
+   subagent's model explicitly (cheap for mechanical fixes, mid-tier for
    debugging, most capable for design judgment).
 4. **Integrate.** When all return:
    - read each summary;

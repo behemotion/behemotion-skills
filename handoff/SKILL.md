@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Writes a structured handoff from the current conversation into the target repo's docs/handoffs/ tree using template.md and the repo map in HANDOFF.md, resolving sibling or child repos by probing the filesystem; argument is a slug from HANDOFF.md, `self` for the next agent on this project, or `init` to bootstrap HANDOFF.md. Use when a task reaches a transition point, when multi-step work will not finish in the current context or session, or when another repo's agent needs to continue the work.
+description: Writes a structured handoff for another agent — the next session on this project (`self`) or another repo's agent (a slug from HANDOFF.md) — into that repo's docs/handoffs/; `init` bootstraps HANDOFF.md. Use when a task reaches a transition point, when multi-step work will not finish in the current context or session, or when another repo's agent needs to continue the work.
 ---
 
 # /handoff
@@ -25,12 +25,10 @@ in. A single installed copy of this skill serves every repo in both roles: the u
 resolves its targets as children, and each child resolves its peers as siblings — the same
 instructions, different answers, because the probe is what decides.
 
-> **Why this matters:** this skill was previously maintained as two hardcoded variants, a
-> sibling one and an umbrella one. A distribution run copied the umbrella variant into 8
-> child repos, where `./<slug>` can never resolve — silently, since the skill still loaded
-> and still ran. Probing removes the entire class of failure. Do not reintroduce a variant.
+Do not reintroduce per-layout variants of this skill: a copy that assumes `./<slug>` fails
+silently in every child repo.
 
-The skill is intended to be runtime-portable: instructions are phrased as plain actions (read X, write X, ask the user) so the same skill folder works under Claude Code, OpenCode, pi, and other agents that load `SKILL.md`-style skills. Where this document says "ask the user (a) / (b) / (c)", use whatever interactive primitive your runtime offers — a structured question UI, an inline prompt, or plain text Q&A.
+"Ask the user (a) / (b) / (c)" means a structured question where the runtime has one, plain text otherwise.
 
 ## Step 0 — Branch on the argument
 
@@ -105,14 +103,14 @@ Tell the user:
 - The path written: `./HANDOFF.md`.
 - Next steps:
   - Single-repo: "Use `/handoff self` to write a handoff to the next agent on this project."
-  - Multi-repo: "Use `/handoff <slug>` for another repo, or `/handoff self`. Each participating repo needs its own `HANDOFF.md` — run `/handoff init` in each, or distribute them with `bash <skill-folder>/scripts/sync.sh`."
+  - Multi-repo: "Use `/handoff <slug>` for another repo, or `/handoff self`. Each participating repo needs its own `HANDOFF.md` — run `/handoff init` in each, or distribute them with `bash <skill-folder>/scripts/sync.sh --dry-run`, review the output, then run it without `--dry-run`."
 
 > **What `sync.sh` distributes.** It writes a generated `HANDOFF.md` (same Repository map
 > everywhere) into every participating repo, and installs the *canonical* copies of the
 > workflow skills (`handoff`, `land-clean`, `deploy`) from beheskills into each repo's
 > `.claude/skills/` (and `.opencode/skills/` where present). Because this skill probes
-> instead of assuming a layout, every copy is identical and correct in every repo — the old
-> failure (an umbrella-only variant copied into 8 children) cannot recur. Never install a
+> instead of assuming a layout, every copy is identical and correct in every repo. It runs
+> `rsync --delete` into each target, so preview with `--dry-run` first. Never install a
 > copy edited for one repo into another; a repo-specific skill marks itself with
 > `<!-- beheskills: local -->` and is skipped.
 

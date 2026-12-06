@@ -1,13 +1,14 @@
 ---
 name: working-in-worktrees
-description: Sets up or confirms an isolated git workspace before feature work — detects an existing linked worktree, prefers the runtime's native worktree mechanism, falls back to an ignored project-local git worktree, installs dependencies and checks a green test baseline. Use when starting feature work that should not touch the current branch, before executing an implementation plan, or when asked to create, use or set up a git worktree or isolated workspace.
+description: Sets up or confirms an isolated git worktree for feature work, with dependencies installed and a green test baseline. Use when starting feature work that should not touch the current branch, before executing an implementation plan, or when asked to create, use or set up a git worktree or isolated workspace.
 ---
 
 # Working in worktrees
 
 Detect existing isolation first, then use the runtime's own worktree
 mechanism, then fall back to plain git. Never create a second layer of
-isolation on top of one that already exists.
+isolation on top of one that already exists. Always run step 1's commands —
+runtime-made worktrees and submodules both look like normal checkouts.
 
 ```
 - [ ] 1. Detect existing isolation
@@ -57,7 +58,7 @@ Location, first match wins:
 For a project-local directory, verify it is ignored before creating anything:
 
 ```bash
-git check-ignore -q .worktrees || git check-ignore -q worktrees
+git check-ignore -q "<location>/"     # the chosen location, trailing slash
 ```
 
 Not ignored → add it to `.gitignore` and commit that first. An unignored
@@ -73,21 +74,12 @@ continue in the current directory.
 
 ## 4. Install dependencies
 
-Detect from project files and run the matching setup, for example:
-
-| File | Setup |
-|---|---|
-| `package.json` | `npm install` (or the lockfile's manager) |
-| `pyproject.toml` | `uv sync` / `poetry install` (match the lockfile) |
-| `requirements.txt` | `pip install -r requirements.txt` |
-| `Cargo.toml` | `cargo build` |
-| `go.mod` | `go mod download` |
-
-Prefer the project's own documented setup command when one exists.
+Run the project's documented setup command; without one, the package manager
+its lockfile names (`uv sync`, `npm ci`, `cargo build`, …).
 
 ## 5. Verify a green baseline
 
-Run the project's test suite. Failing → report the failures and ask whether
+Run the project's test suite now, before any change. Failing → report the failures and ask whether
 to proceed or investigate; a dirty baseline makes every later failure
 ambiguous. Passing → report.
 
@@ -100,11 +92,3 @@ Ready to implement <feature>
 ```
 
 Integration and worktree cleanup happen at the end through skill `land-clean`.
-
-## Red flags
-
-- Skipping step 1 because you are "obviously" not in a worktree — runtime-made
-  isolation and submodules both fool eyeballing.
-- Running `git worktree add` when a native mechanism exists.
-- Assuming the worktree directory is ignored — run `git check-ignore`.
-- Deferring the baseline test run.
