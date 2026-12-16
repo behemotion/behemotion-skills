@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "behemotion-skills",
-  "description": "Runtime-portable agent skills: a spec → plan → test-first → verify → land development workflow, plus per-layer skills for the BEHEMOTION harness.",
+  "description": "Runtime-portable agent skills in two sets: the BEHEMOTION agent workflow (spec → plan → test-first → verify → land), and the skills that run BEHEMOTION tools; plus guardrail hooks for the workflow.",
   "owner": {
     "name": "behemotion",
     "url": "https://github.com/behemotion"
@@ -11,7 +11,7 @@
       "name": "behemotion-workflow",
       "source": "./plugins/behemotion-workflow",
       "description": "Development workflow skills: designing features, writing and executing plans, test-first development, systematic debugging, verification, code review, worktrees, handoffs, landing and deploying.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "MIT",
       "keywords": [
         "workflow",
@@ -24,24 +24,26 @@
       ]
     },
     {
-      "name": "behemotion-layers",
-      "source": "./plugins/behemotion-layers",
-      "description": "Per-layer skills for BEHEMOTION harness services: behecheck (hybrid code review with SARIF findings) and behesid (system-dynamics simulation).",
-      "version": "0.1.0",
+      "name": "behemotion-tools",
+      "source": "./plugins/behemotion-tools",
+      "description": "Skills for running BEHEMOTION tools: behecheck (hybrid code review with SARIF findings), behesid (system-dynamics simulation) and behemath (exact calculation and checking of numbers).",
+      "version": "0.1.2",
       "license": "MIT",
       "keywords": [
         "behemotion",
         "code-review",
         "sarif",
         "simulation",
-        "system-dynamics"
+        "system-dynamics",
+        "math",
+        "calculation"
       ]
     },
     {
       "name": "behemotion-hooks",
       "source": "./plugins/behemotion-hooks",
       "description": "Workflow guardrail hooks: no force-push to main or --no-verify, keep secrets out of the transcript, edit skills only at their source, patch-only version bumps, lint skills on save, debugging nudge on failing tests, handoff inbox at session start.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "MIT",
       "keywords": [
         "hooks",

@@ -15,7 +15,7 @@
 **Directory:** `<SELF_SLUG>`
 **Self?** Yes — when `/handoff` runs from this repo, the source slug is `<SELF_SLUG>`.
 
-This file was generated from the canonical template in `beheskills/handoff/` by
+This file was generated from the canonical template in `beheskills/workflow/handoff/` by
 `scripts/sync.sh` (or by `/handoff init`).
 
 ## How to write a proper handoff

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Build the Claude Code plugin bundles from the canonical top-level skill folders
-# (and hooks/ for a plugin marked "hooks": true).
+# Build the Claude Code plugin bundles from the canonical skill folders: a plugin with
+# "dir": "<set>" ships every <set>/<skill>/ (workflow/, tools/); a plugin marked
+# "hooks": true ships hooks/.
 #
 # Usage: bash scripts/build-plugins.sh            # (re)write plugins/ and .claude-plugin/marketplace.json
 #        bash scripts/build-plugins.sh --check    # exit 1 if they differ from a fresh build
 #
-# Source of truth: scripts/plugins.json (plugin names, versions, skill lists) plus the
-# top-level skill folders, LICENSE and NOTICE.md. Never edit plugins/ by hand.
+# Source of truth: scripts/plugins.json (plugin names, versions, skill-set folders) plus the
+# skill folders, LICENSE and NOTICE.md. A skill's folder decides its bundle. Never edit plugins/ by hand.
 # Each plugins/<name>/ is self-contained for Anthropic's plugin directory: real copies
 # (no symlinks), LICENSE, NOTICE.md, a README, and .claude-plugin/plugin.json.
 # Release rule: bump a plugin's patch version in plugins.json whenever its skills change —
@@ -26,7 +27,7 @@ command -v jq >/dev/null || { echo "build-plugins: jq is required (brew install 
 command -v rsync >/dev/null || { echo "build-plugins: rsync is required" >&2; exit 2; }
 
 out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
-errors=0
+errors=0; shipped=" "
 fail() { echo "build-plugins: $*" >&2; errors=$((errors + 1)); }
 
 for i in $(seq 0 $(( $(jq '.plugins | length' "$spec") - 1 ))); do
@@ -34,11 +35,16 @@ for i in $(seq 0 $(( $(jq '.plugins | length' "$spec") - 1 ))); do
   name="$(p name)"; dir="$out/plugins/$name"
   mkdir -p "$dir/.claude-plugin"
 
-  rows=""
-  for s in $(jq -r ".plugins[$i].skills[]?" "$spec"); do
-    [ -f "$root/$s/SKILL.md" ] || { fail "$name: skill '$s' has no top-level folder"; continue; }
-    mkdir -p "$dir/skills"; rsync -a --exclude='.DS_Store' "$root/$s/" "$dir/skills/$s/"
-    desc="$(awk '/^description:/{sub(/^description:[ ]*/,""); print; exit}' "$root/$s/SKILL.md")"
+  rows=""; set_dir="$(p dir)"
+  if [ "$set_dir" != "null" ]; then
+    [ -d "$root/$set_dir" ] || fail "$name: skill-set folder '$set_dir/' does not exist"
+  fi
+  for f in $( [ "$set_dir" != "null" ] && cd "$root" && ls -d "$set_dir"/*/SKILL.md 2>/dev/null | sort ); do
+    src="$(dirname "$f")"; s="$(basename "$src")"
+    case "$shipped" in *" $s "*) fail "$name: skill '$s' is shipped by another plugin too"; continue ;; esac
+    shipped="$shipped$s "
+    mkdir -p "$dir/skills"; rsync -a --exclude='.DS_Store' "$root/$src/" "$dir/skills/$s/"
+    desc="$(awk '/^description:/{sub(/^description:[ ]*/,""); print; exit}' "$root/$src/SKILL.md")"
     rows="$rows| \`$s\` | ${desc%%. Use when*}. |"$'\n'
   done
 
@@ -57,12 +63,15 @@ for i in $(seq 0 $(( $(jq '.plugins | length' "$spec") - 1 ))); do
       license: .license, keywords: .plugins[$i].keywords
     }' "$spec" > "$dir/.claude-plugin/plugin.json"
 
+  src_where="the canonical folders"
+  [ "$set_dir" != "null" ] && src_where="\`$set_dir/<skill>/\`"
+  [ "$(p hooks)" = "true" ] && src_where="\`hooks/\`"
   cat > "$dir/README.md" <<EOF
 # $name
 
 $(p intro)
 
-Generated from the canonical skill folders of [behemotion-skills]($(jq -r .homepage "$spec")) by \`scripts/build-plugins.sh\` — edit the top-level folders there, not this copy.
+Generated from the canonical skill folders of [behemotion-skills]($(jq -r .homepage "$spec")) by \`scripts/build-plugins.sh\` — edit $src_where there, not this copy.
 
 ## Install
 
@@ -107,4 +116,4 @@ fi
 rm -rf "$root/plugins"; mkdir -p "$root/.claude-plugin"
 cp -R "$out/plugins" "$root/plugins"
 cp "$out/marketplace.json" "$root/.claude-plugin/marketplace.json"
-echo "built: $(jq -r '[.plugins[] | "\(.name) \(.version) (\(.skills | length) skills)"] | join(", ")' "$spec")"
+echo "built: $(jq -r '[.plugins[] | "\(.name) \(.version)"] | join(", ")' "$spec")"

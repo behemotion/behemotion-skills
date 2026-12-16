@@ -3,7 +3,7 @@
 # and install the canonical agent workflow skills from beheskills.
 #
 # Usage (run from — or pass — the repo that OWNS the map, e.g. the umbrella):
-#   bash <beheskills>/handoff/scripts/sync.sh [SOURCE_REPO] [--dry-run]
+#   bash <beheskills>/workflow/handoff/scripts/sync.sh [SOURCE_REPO] [--dry-run]
 #
 # For each slug in SOURCE_REPO/HANDOFF.md "## Repository map" (first cell in
 # backticks), the target is resolved by probing, first hit wins:
@@ -12,7 +12,7 @@
 #   - HANDOFF.md  = HANDOFF.template.md with <SELF_SLUG> = slug and
 #                   <REPO_MAP_ROWS> = the source map's rows (identical everywhere)
 #   - docs/handoffs/self/ (created if missing)
-#   - .claude/skills/{handoff,land-clean,deploy}/ from beheskills (and the same
+#   - .claude/skills/{handoff,land-clean,deploy}/ from beheskills/workflow/ (and the same
 #     under .opencode/skills/ when the target has .opencode/). A skill whose
 #     SKILL.md has the line `<!-- beheskills: local -->` is repo-specific and never touched.
 # The source repo gets the skill copies too, but its own HANDOFF.md is left alone.
@@ -22,8 +22,8 @@ set -euo pipefail
 SKILLS=(handoff land-clean deploy)
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-beheskills="$(cd "$script_dir/../.." && pwd)"
-template="$beheskills/handoff/HANDOFF.template.md"
+skills_dir="$(cd "$script_dir/../.." && pwd)"   # beheskills/workflow/
+template="$skills_dir/handoff/HANDOFF.template.md"
 
 dry_run=0
 src_repo=""
@@ -39,7 +39,7 @@ handoff_md="$src_repo/HANDOFF.md"
 [ -f "$template" ]   || { echo "ERROR: $template not found" >&2; exit 1; }
 [ -f "$handoff_md" ] || { echo "ERROR: $handoff_md not found. Run /handoff init first." >&2; exit 1; }
 for s in "${SKILLS[@]}"; do
-  [ -f "$beheskills/$s/SKILL.md" ] || { echo "ERROR: canonical $beheskills/$s/SKILL.md missing" >&2; exit 1; }
+  [ -f "$skills_dir/$s/SKILL.md" ] || { echo "ERROR: canonical $skills_dir/$s/SKILL.md missing" >&2; exit 1; }
 done
 
 self_slug="$(basename "$src_repo")"
@@ -78,14 +78,14 @@ install_skills() {  # $1 = repo dir
         continue
       fi
       run mkdir -p "$dst"
-      run rsync -a --delete --exclude='.DS_Store' "$beheskills/$s/" "$dst/"
+      run rsync -a --delete --exclude='.DS_Store' "$skills_dir/$s/" "$dst/"
       echo "    skill $root/$s"
     done
   done
 }
 
 echo "Source:     $src_repo (slug: $self_slug)"
-echo "beheskills: $beheskills"
+echo "beheskills: $skills_dir"
 echo "Repos:      ${slugs[*]}"
 echo
 

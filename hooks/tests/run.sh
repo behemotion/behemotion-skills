@@ -66,6 +66,15 @@ check "edit an installed plugin copy"              skill-source-guard deny  "$(e
 check "edit a skill outside BEHEMOTION"            skill-source-guard allow "$(edit_ev "$tmp/elsewhere/.claude/skills/act/SKILL.md")"
 check "edit an ordinary file"                      skill-source-guard allow "$(edit_ev "$B/beheaxi/src/main.py")"
 
+# skill-lint: a skill in a skill-set folder (workflow/, tools/) is linted on edit
+mkdir -p "$B/beheskills/scripts" "$B/beheskills/workflow/good" "$B/beheskills/tools/bad"
+cp "$here/../scripts/lint-skills.sh" "$B/beheskills/scripts/"
+printf -- '---\nname: good\ndescription: Does a thing. Use when a thing is needed.\n---\nbody\n' > "$B/beheskills/workflow/good/SKILL.md"
+printf -- '---\nname: wrong\ndescription: Does a thing. Use when a thing is needed.\n---\nbody\n' > "$B/beheskills/tools/bad/SKILL.md"
+post_ev() { jq -nc --arg p "$1" '{hook_event_name:"PostToolUse",tool_name:"Edit",tool_input:{file_path:$p}}'; }
+check "edit a clean workflow skill" skill-lint allow "$(post_ev "$B/beheskills/workflow/good/SKILL.md")"
+check "edit a broken tools skill"   skill-lint block "$(post_ev "$B/beheskills/tools/bad/SKILL.md")"
+
 # version-bump-guard
 check "patch bump"  version-bump-guard allow "$(edit_ev /r/pyproject.toml 'version = "0.1.2"' 'version = "0.1.3"')"
 check "minor bump"  version-bump-guard ask   "$(edit_ev /r/pyproject.toml 'version = "0.1.2"' 'version = "0.2.0"')"

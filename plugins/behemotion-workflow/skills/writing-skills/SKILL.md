@@ -75,7 +75,7 @@ Copy this checklist and work through it. It applies to edits as much as to new s
 
 How to build scenarios, run baselines, use the author/tester loop, micro-test wording and pressure-test: [references/testing-skills.md](references/testing-skills.md).
 
-The linter is `scripts/lint-skills.sh` at the beheskills repo root (`../scripts/lint-skills.sh` from a top-level skill folder, `../../scripts/lint-skills.sh` from `private/<name>/`). With no arguments it lints every skill.
+The linter is `scripts/lint-skills.sh` at the beheskills repo root (`../../scripts/lint-skills.sh` from any skill folder: `workflow/<name>/`, `tools/<name>/`, `private/<name>/`). A new skill goes in `workflow/` when it is part of the agent workflow and in `tools/` when it runs a BEHEMOTION tool; the folder decides its plugin bundle. With no arguments it lints every skill.
 
 ## Match the form to the failure
 

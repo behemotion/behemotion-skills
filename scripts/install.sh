@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Install beheskills on this machine — the one command per machine.
 #
-#   Claude Code  ← the plugins behemotion-workflow + behemotion-hooks from the
-#                  behemotion-skills marketplace (GitHub), user scope.
+#   Claude Code  ← the plugins behemotion-workflow (workflow/), behemotion-tools (tools/)
+#                  and behemotion-hooks from the behemotion-skills marketplace (GitHub),
+#                  user scope. The retired behemotion-layers plugin is uninstalled.
 #   ~/.claude/skills/<name> → symlinks for skills no plugin ships: private/* (gitignored,
 #                  homelab-only) and vendor/*. Claude Code, omp and opencode all read it.
 #   ~/.agents/skills/<name> → symlinks for the plugin-shipped skills, so omp, opencode and
@@ -13,8 +14,6 @@
 #   --no-plugins  no plugins: every skill is symlinked into ~/.claude/skills (for a
 #                 machine without the claude CLI, or to work on skills live)
 #
-# Per-layer skills (behecheck, behesid) are not installed globally: they matter only inside
-# the BEHEMOTION harness, where sync.sh / the layer repos carry them.
 # A real directory in a target is moved to <target>.bak-<date>/ before it is replaced;
 # links into beheskills that are stale or belong in the other folder are removed.
 # Anything else in the targets (other tools' skills) is left alone.
@@ -23,8 +22,9 @@ set -euo pipefail
 
 MARKETPLACE_SRC="behemotion/behemotion-skills"   # GitHub repo holding .claude-plugin/marketplace.json
 MARKETPLACE="behemotion-skills"
-PLUGINS=(behemotion-workflow behemotion-hooks)   # behemotion-layers stays out (per-layer, see above)
-PER_LAYER=(behecheck behesid)
+PLUGINS=(behemotion-workflow behemotion-tools behemotion-hooks)
+RETIRED=(behemotion-layers)                     # replaced by behemotion-tools (2026-12-16)
+SKILL_ROOTS=(workflow tools private vendor)
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 claude_dir="$HOME/.claude/skills"
@@ -44,13 +44,13 @@ fi
 
 run() { if [ "$dry" -eq 1 ]; then echo "would: $*"; else "$@"; fi; }
 
-# Skills the installed plugins ship (from the plugin spec).
+# Skills the installed plugins ship: every skill in each plugin's skill-set folder.
 shipped=" "
 if [ "$plugins" -eq 1 ]; then
   for p in "${PLUGINS[@]}"; do
-    for s in $(jq -r --arg p "$p" '.plugins[] | select(.name == $p) | .skills[]?' "$root/scripts/plugins.json"); do
-      shipped="$shipped$s "
-    done
+    d="$(jq -r --arg p "$p" '.plugins[] | select(.name == $p) | .dir // empty' "$root/scripts/plugins.json")"
+    [ -n "$d" ] || continue
+    for f in "$root/$d"/*/SKILL.md; do [ -f "$f" ] && shipped="$shipped$(basename "$(dirname "$f")") "; done
   done
 fi
 
@@ -80,16 +80,12 @@ run mkdir -p "$claude_dir" "$agents_dir"
 
 sources=()
 while IFS= read -r f; do sources+=("$(dirname "$f")"); done < <(
-  cd "$root" && find . -mindepth 2 -maxdepth 3 -name SKILL.md \
-    -not -path './.claude/*' -not -path './.opencode/*' -not -path './docs/*' -not -path './plugins/*' \
-    | sed 's|^\./||' | sort
+  cd "$root" && for r in "${SKILL_ROOTS[@]}"; do [ -d "$r" ] && find "$r" -mindepth 2 -maxdepth 2 -name SKILL.md; done | sort
 )
 
 seen=" "
 for src in "${sources[@]}"; do
   name="$(basename "$src")"
-  skip=0; for p in "${PER_LAYER[@]}"; do [ "$name" = "$p" ] && skip=1; done
-  [ "$skip" -eq 1 ] && continue
   case "$seen" in *" $name "*) echo "ERROR: two skills named $name (second: $src)" >&2; exit 1 ;; esac
   seen="$seen$name "
 
@@ -117,6 +113,9 @@ if claude plugin marketplace list 2>/dev/null | grep -q "$MARKETPLACE"; then
 else
   run claude plugin marketplace add "$MARKETPLACE_SRC"
 fi
+for p in "${RETIRED[@]}"; do
+  claude plugin list 2>/dev/null | grep -q "$p@$MARKETPLACE" && run claude plugin uninstall "$p@$MARKETPLACE"
+done
 for p in "${PLUGINS[@]}"; do
   if claude plugin list 2>/dev/null | grep -q "$p@$MARKETPLACE"; then
     run claude plugin update "$p@$MARKETPLACE"

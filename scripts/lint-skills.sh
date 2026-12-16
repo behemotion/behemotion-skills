@@ -3,7 +3,8 @@
 # (Anthropic skill best practices + agentskills.io spec; see writing-skills/SKILL.md).
 #
 # Usage: bash scripts/lint-skills.sh [SKILL_DIR ...]
-#   No args: every top-level, private/ and vendor/ folder that holds a SKILL.md.
+#   No args: every skill under workflow/, tools/, private/ and vendor/ (SKILL_ROOTS), and a
+#   SKILL.md anywhere else at repo depth 2 is an error (it would ship in no bundle).
 # Exit 0 = clean, 1 = errors (one line per error: <path>: <problem>).
 # vendor/ skills are third-party and only get the hard checks (frontmatter parses, name, description length).
 
@@ -17,19 +18,26 @@ MAX_DESC_CHARS=1024     # spec + Anthropic hard limit
 SOFT_DESC_CHARS=600     # every description loads in every session; Claude Code drops them when the listing budget (~1% of context) runs out
 MAX_NAME_CHARS=64       # spec + Anthropic hard limit
 TOC_THRESHOLD=100       # reference files longer than this need a table of contents
+SKILL_ROOTS=(workflow tools private vendor)   # workflow/ and tools/ are the two published skill sets
 
 if [ $# -gt 0 ]; then
   dirs=("$@")
 else
   dirs=()
   while IFS= read -r f; do dirs+=("$(dirname "$f")"); done < <(
-    find . -mindepth 2 -maxdepth 3 -name SKILL.md \
-      -not -path './.claude/*' -not -path './.opencode/*' -not -path './docs/*' | sed 's|^\./||' | sort
+    for r in "${SKILL_ROOTS[@]}"; do [ -d "$r" ] && find "$r" -mindepth 2 -maxdepth 2 -name SKILL.md; done | sort
   )
 fi
 
 errors=0
 err() { echo "$1: $2"; errors=$((errors + 1)); }
+
+# Full runs only: a skill folder outside the skill roots ships in no bundle.
+if [ $# -eq 0 ]; then
+  for f in */SKILL.md; do
+    [ -f "$f" ] && err "${f%/SKILL.md}" "skill outside ${SKILL_ROOTS[*]} — move it to workflow/ (agent workflow) or tools/ (runs a BEHEMOTION tool)"
+  done
+fi
 
 # tone_check FILE — legacy discipline idiom and shouted imperatives, outside code fences.
 # A quoted or backticked word ("CRITICAL", `NEVER`) is a mention, not a use.
@@ -42,8 +50,8 @@ tone_check() {
   ' "$1"
 }
 
-# skill_exists NAME — a referenced skill lives at top level, private/ or vendor/
-skill_exists() { [ -f "$1/SKILL.md" ] || [ -f "private/$1/SKILL.md" ] || [ -f "vendor/$1/SKILL.md" ]; }
+# skill_exists NAME — a referenced skill lives in one of the skill roots
+skill_exists() { local r; for r in "${SKILL_ROOTS[@]}"; do [ -f "$r/$1/SKILL.md" ] && return 0; done; return 1; }
 
 for d in "${dirs[@]}"; do
   d="${d%/}"

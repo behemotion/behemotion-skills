@@ -1,7 +1,7 @@
 {
   "marketplace": {
     "name": "behemotion-skills",
-    "description": "Runtime-portable agent skills: a spec → plan → test-first → verify → land development workflow, plus per-layer skills for the BEHEMOTION harness.",
+    "description": "Runtime-portable agent skills in two sets: the BEHEMOTION agent workflow (spec → plan → test-first → verify → land), and the skills that run BEHEMOTION tools; plus guardrail hooks for the workflow.",
     "owner": {
       "name": "behemotion",
       "url": "https://github.com/behemotion"
@@ -17,7 +17,7 @@
   "plugins": [
     {
       "name": "behemotion-workflow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Development workflow skills: designing features, writing and executing plans, test-first development, systematic debugging, verification, code review, worktrees, handoffs, landing and deploying.",
       "keywords": [
         "workflow",
@@ -29,43 +29,27 @@
         "git"
       ],
       "intro": "A complete development workflow for coding agents. A request becomes an approved spec (designing-features), the spec becomes a bite-sized test-first plan (writing-plans), and the plan is executed task by task with review gates (executing-plans). Along the way the agent writes failing tests first, debugs from root cause, verifies before claiming success, requests independent code review, works in isolated git worktrees, hands work over between sessions, and lands it on main with a clean history.",
-      "skills": [
-        "designing-features",
-        "writing-plans",
-        "executing-plans",
-        "developing-test-first",
-        "debugging-systematically",
-        "verifying-before-completion",
-        "reviewing-code",
-        "working-in-worktrees",
-        "writing-skills",
-        "act",
-        "handoff",
-        "workprep",
-        "land-clean",
-        "deploy"
-      ]
+      "dir": "workflow"
     },
     {
-      "name": "behemotion-layers",
-      "version": "0.1.0",
-      "description": "Per-layer skills for BEHEMOTION harness services: behecheck (hybrid code review with SARIF findings) and behesid (system-dynamics simulation).",
+      "name": "behemotion-tools",
+      "version": "0.1.2",
+      "description": "Skills for running BEHEMOTION tools: behecheck (hybrid code review with SARIF findings), behesid (system-dynamics simulation) and behemath (exact calculation and checking of numbers).",
       "keywords": [
         "behemotion",
         "code-review",
         "sarif",
         "simulation",
-        "system-dynamics"
+        "system-dynamics",
+        "math",
+        "calculation"
       ],
-      "intro": "Skills that teach a coding agent to drive the BEHEMOTION harness services through their CLI or MCP faces. behecheck runs a hybrid static and model-assisted code review over a git range, paths or raw code and returns SARIF findings. behesid builds, checks, runs and compares system-dynamics models. Each skill covers connectivity, reading the output, exit codes and caveats.",
-      "skills": [
-        "behecheck",
-        "behesid"
-      ]
+      "intro": "Skills that teach a coding agent to drive the BEHEMOTION tools through their CLI or MCP faces. behecheck runs a hybrid static and model-assisted code review over a git range, paths or raw code and returns SARIF findings. behesid builds, checks, runs and compares system-dynamics models. behemath computes and checks numbers exactly — arithmetic, statistics, equations, calculus, finance and unit conversion — so the agent never computes them mentally. Each skill covers connectivity, reading the output, exit codes and caveats.",
+      "dir": "tools"
     },
     {
       "name": "behemotion-hooks",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Workflow guardrail hooks: no force-push to main or --no-verify, keep secrets out of the transcript, edit skills only at their source, patch-only version bumps, lint skills on save, debugging nudge on failing tests, handoff inbox at session start.",
       "keywords": [
         "hooks",

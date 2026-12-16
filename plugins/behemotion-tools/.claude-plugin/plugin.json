@@ -1,7 +1,7 @@
 {
-  "name": "behemotion-layers",
-  "version": "0.1.0",
-  "description": "Per-layer skills for BEHEMOTION harness services: behecheck (hybrid code review with SARIF findings) and behesid (system-dynamics simulation).",
+  "name": "behemotion-tools",
+  "version": "0.1.2",
+  "description": "Skills for running BEHEMOTION tools: behecheck (hybrid code review with SARIF findings), behesid (system-dynamics simulation) and behemath (exact calculation and checking of numbers).",
   "author": {
     "name": "Aleksandr Mezin",
     "url": "https://github.com/behemotion"
@@ -14,6 +14,8 @@
     "code-review",
     "sarif",
     "simulation",
-    "system-dynamics"
+    "system-dynamics",
+    "math",
+    "calculation"
   ]
 }

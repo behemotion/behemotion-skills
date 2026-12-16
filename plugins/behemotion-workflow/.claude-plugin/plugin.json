@@ -1,6 +1,6 @@
 {
   "name": "behemotion-workflow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Development workflow skills: designing features, writing and executing plans, test-first development, systematic debugging, verification, code review, worktrees, handoffs, landing and deploying.",
   "author": {
     "name": "Aleksandr Mezin",
