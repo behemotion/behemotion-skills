@@ -485,7 +485,7 @@ narrative may make, each checkable against the table (`metric` — `largest_incr
 `largest_decrease`, `first_below`, `first_above`, `highest_probability`, `horizon_value` — with
 `output`, `series`, `at` the row, `value`, `units` as the column gives them). `narrative` is
 those facts as template text in the request's `language` (the model's `narrative/<lang>.yaml`
-pack over the built-in `en`, `ru` or `kk` one; at most 12 sentences), every number in it a
+pack over the built-in `en`, `ru`, `kk` or `az` one; at most 12 sentences), every number in it a
 fact's value rounded to what it shows, so `facts-check` passes it; it is null when the answer
 is not `ok`. Show it, or your own wording checked with `facts-check`. `request` echoes
 the normalised request, exactly what ran; `model_hash` is the model's; `backend` the backend
@@ -508,7 +508,7 @@ Checks every number and period a text states against a stored scenario answer: `
 `scn_...` id from `scenario-run`; another kind of id is a usage error, exit 2, an unknown one
 not found, exit 3) and the text as `text` or a `file` (CLI: `--text`, `--file PATH` or stdin;
 at most 1 MiB). Use it before you show an end user your own wording of an answer. Numbers are
-read in the separators of the answer's language (`1,080.5` in `en`, `1 080,5` in `ru` and `kk`;
+read in the separators of the answer's language (`1,080.5` in `en`, `1 080,5` in `ru`, `kk` and `az`;
 `language` names a built-in language to read them in instead), with signs, `%` and scale words
 (`k`, `million`, `млн`, `мың`, ...); a number touching a letter (`P10`, `Q1`) is not one, nor
 are the labels, element ids and units the answer's narrative prints; `1.08e3` is one number. A
@@ -521,7 +521,7 @@ matches a `delta_pct` or a probability, and a period (`2026-03`, `2026-Q1`,
 `2026-01..2026-12`, `2026-11-01`) one of the run's period labels. A bare year (`2026`) is a period only where
 a period stands — after `(`, `in`, `since`, `в`, `до`, … or before `year`, `г.`, `года`,
 `жылы` — and a number anywhere else (`falls by 2026 items`). A date as `DD.MM.YYYY` (two-digit
-day and month, as `ru` and `kk` write it; also a range's side) is read as the day it names
+day and month, as `ru`, `kk` and `az` write it; also a range's side) is read as the day it names
 (`01.11.2026` matches the label `2026-11-01`, so only a run labelled by days holds it); `MM.YYYY`
 is a number: write a month as the run labels it (`2026-11`). `ok` is
 true when every one matched (a text without numbers is `ok`); `numbers` lists each in text

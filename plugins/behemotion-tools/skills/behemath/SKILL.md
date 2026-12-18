@@ -34,7 +34,7 @@ run `check` on it.
 
 ## Verbs
 
-All also take `steps` (`--steps`: how the answer was reached), `locale` (`ru`, `kk`, `en`),
+All also take `steps` (`--steps`: how the answer was reached), `locale` (`ru`, `kk`, `az`, `en`),
 `places`, `rounding` (`half_up`, `half_even`).
 
 | Need | Verb and example | Real output |
@@ -83,7 +83,7 @@ behemath refuses any other three-capital code as `invalid_input`.
   `invalid_input` (unparsable expression, unknown unit, missing field); `12` `math_error` (such
   as `1/0`, or an IRR that does not exist); `13` `limit_exceeded` (simplify the input).
 - Over MCP the same documents come back as results; only a schema problem is a tool error.
-- Numbers follow `locale`: `ru` and `kk` read `1 385,1`, `en` reads `1,385.1`. When a token is
+- Numbers follow `locale`: `ru`, `kk` and `az` read `1 385,1`, `en` reads `1,385.1`. When a token is
   ambiguous (`max(1,5)`), behemath refuses and tells you how to write it. Do not guess.
 
 ## Checking a draft

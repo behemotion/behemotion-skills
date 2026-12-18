@@ -116,7 +116,7 @@ End users never touch structure: an application lets them change **levers** and 
   without facts, `more` after the twelfth) with the placeholders `{output}`, `{at}`, `{value}`,
   `{amount}`, `{percent}`, `{units}`, `{threshold}`, `{threshold_value}` and
   `{threshold_units}` (`{{` and `}}` are braces), and the number separators `decimal` and
-  `group`. behesid builds in complete `en`, `ru` and `kk` packs: a model pack overrides its
+  `group`. behesid builds in complete `en`, `ru`, `kk` and `az` packs: a model pack overrides its
   language's key by key, and a new language falls back to English key by key and joins the
   catalogue's `languages`. NARR001 is an error: an unknown placeholder, an unbalanced brace,
   a digit in a template's own text (write numbers only through placeholders), `{percent}`
